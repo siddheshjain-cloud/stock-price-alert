@@ -501,6 +501,69 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **RECONCILIATION NOTE (this entry added on resume, no new engineering
+  work yet): checkpoint was stale by 10 exceptions.** This section's own
+  pointer commit (`8851e8c`, "EX-083/EX-084") stopped before EX-085
+  through EX-094, all already committed in `C:\GitHub\backendtest`
+  (`feature/autonomous-research-pipeline`, tip `3656f83`) the same day,
+  2026-11-23. Reconciled against `git log` and
+  `docs/SPARS_EXCEPTION_BACKLOG.md` directly (authoritative per charter
+  §11a), not assumed from this file. Summary, full detail in that
+  backlog:
+  - **EX-085** — noted for later only: Kite downloads could skip the
+    CSV intermediate. No action taken.
+  - **EX-086** — minute-data catch-up written and independently
+    verified (not a dry run): 710/711 symbols resolved, 650 now
+    current, ~17M rows added.
+  - **EX-087 (×2 same day)** — the 429-row `UNRESOLVED_COMPANY` gap
+    resolved (23 companies onboarded); a 4-row folder-drift anomaly
+    root-caused and fixed; a SQLite writer-collision bridge-crash cause
+    found and fixed; separately, 3 of 9 remaining unresolved symbols
+    resolved, 5 confirmed empty duplicate folders, one genuine identity
+    fragmentation found (INDIA VIX), 14 "name-change" successors
+    confirmed already current.
+  - **EX-088 (×2 same day)** — the delisted-data deletion question
+    closed (owner decided: keep); INDIA VIX fragments merged into one
+    continuous series, 5 confirmed-empty duplicate folders removed.
+  - **EX-089** — remaining bridge backlog cleared: 8 new
+    issuer-overrides + 12 recovery-plan registrations, owner-reviewed
+    and verified.
+  - **EX-090** — `bridge_spa_manifest.py` exit code 1 (warning) split
+    from exit code 3 (real failure); EX-043's pytest temp-root fix
+    ported from the release repo to this dev copy.
+  - **EX-091** — staging discovery was applying its `LIMIT` before its
+    own period filter, stalling a 286-document/6-week backlog; found,
+    fixed, drained to zero live. Includes a cross-session attribution
+    correction for EX-090.
+  - **EX-092** — `SPARS_MinuteDataWeeklyRefresh` registered (Saturday
+    22:30 IST, Stocks), after fixing a one-time-only ledger bug found
+    first; verified via `Get-ScheduledTaskInfo` (next run 2026-11-28).
+  - **EX-093** — Drive's malware/spam flag permanently fixed
+    (`acknowledgeAbuse=True` at every download call site, both this
+    repo and the separately-maintained SPA worker dev copy) after
+    confirming 2 blocked GP Eco PDFs were genuinely clean; both files
+    recovered live. Separately, in the SPA worker dev copy only: 1 real
+    `manual_inbox` identity-gate bug fixed, BSE attachment-ordering
+    root-caused and fixed, 5 stale tests updated (not deleted) to match
+    already-documented policy — full suite 423→431 passed, 0 failed.
+    Those worker-dev-copy fixes are **not yet deployed** to the live
+    Cloud Run job (Level 3, needs explicit owner authorization,
+    EX-082 precedent).
+  - **EX-094** — weekly minute schedule extended to Indices (4
+    partitions; found existing data is 8+ years stale, confirmed Kite
+    will still backfill that far, so first run is a large one-time
+    catch-up). Futures **deliberately not added**: contracts expire out
+    of Kite's instrument master (permanent ~3.75-year gap since
+    2023-02-28, unbridgeable) and the same folder mixes ~200+ frozen,
+    already-expired currency-contract snapshots that must never be
+    auto-updated — this is a data-shape decision for the owner, not a
+    missing-pipeline problem.
+  - **Outstanding from this block, carried forward:** (1) owner decision
+    needed on the Futures minute-data approach (EX-094); (2) watch the
+    first `SPARS_MinuteDataWeeklyRefresh` run, 2026-11-28 22:30; (3) SPA
+    worker dev-copy fixes (EX-093 Part 2) awaiting owner go-ahead to
+    deploy to the live Cloud Run job.
+
 - **EXTRACTION CADENCE TIGHTENED (EX-083) + SHEETS-TO-BACKEND BRIDGE GAP
   FOUND, FIXED, AND DRAINED LIVE (EX-084) — 2026-11-23** (`C:\GitHub\backendtest`,
   branch `feature/autonomous-research-pipeline`, commits `fd41dbd`,
