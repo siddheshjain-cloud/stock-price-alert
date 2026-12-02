@@ -579,7 +579,11 @@ test evidence are authoritative over this note if they ever disagree
 
   **Phase 3.5B financial normalization: audited PASS, findings F1-F7
   closed.** `C:\GitHub\backendtest\.spars-normalization`,
-  branch `codex/spars-normalization`, tip `6895050`, working tree clean.
+  branch `codex/spars-normalization`, tip `0700301`, working tree clean.
+  `6895050` is the commit the green full suite was run against; the
+  four commits after it are the two post-audit date/period fixes and
+  the backfill, and the three after those are the Codex handover and
+  two comment corrections.
   Codex's work was uncommitted at handover and is now preserved verbatim
   in `41ec9f5`, with every correction in its own commit after it:
   `f473bee` keeps 2.9 GB of rehearsal snapshots out of git, `dad79d0`
@@ -618,13 +622,27 @@ test evidence are authoritative over this note if they ever disagree
   the same second (:25:55), which accounts for the 31% priority skip
   rate.
 
-  **Next action:** Codex resumes financial normalization from the audited
-  baseline at `6895050`, per
-  `docs/phase3_5b/HANDOVER_TO_CODEX_2026-12-02.md` in that worktree. The
-  remaining substantive work is coverage, not correctness: 0/10 complete
-  panels, four of ten companies at zero, and the enumerated open
-  components. No merges or deployments are authorized for either audited
-  package.
+  **Next action:** Codex resumes financial normalization from the tip of
+  `codex/spars-normalization`, per
+  `docs/phase3_5b/HANDOVER_TO_CODEX_2026-12-02.md` in that worktree,
+  rewritten in place on 2026-12-02 to cover the post-audit work. Its
+  first instruction is to **re-run the Choice rehearsal**: 22 of the 25
+  blocking conflicts there were the same value under the other spelling
+  of one quarter, so the recorded 14 NEW / 22 date-identity / 3
+  material-value breakdown no longer describes what is staged, and the
+  40-candidates-to-1-promotion rate should improve substantially.
+  One decision is handed to Codex rather than taken for it: the Choice
+  post-commit `DetachedInstanceError` is caused by the v9 wrapper
+  calling `db.session.remove()` before reading `decision.id` and
+  `decision.promoted_to_fact_id`, and it can be closed either by
+  reordering those two lines or, durably, by having
+  `promote_candidate_finding` return plain ids so no caller can hold a
+  detachable instance across a session teardown. The write itself had
+  already succeeded; the wrapper must not be rerun against its target.
+  The remaining substantive work is coverage, not correctness: 0/10
+  complete panels, four of ten companies at zero, and the enumerated
+  open components. No merges or deployments are authorized for either
+  audited package.
 
 - **RECONCILIATION NOTE (this entry added on resume, no new engineering
   work yet): checkpoint was stale by 10 exceptions.** This section's own
