@@ -501,6 +501,85 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-02. Two independent audits ran today; one
+  workstream went live, one was failed and held.** This entry supersedes
+  the reconciliation note below it, which remains as history.
+
+  **Live code: `C:\SPARS-release\backendtest`, branch
+  `release/market-data-service`, tip `b92c000`.** Four commits deployed
+  today under separate owner approvals, each verified in place:
+  `1495706` the bridge now survives SQLite write-lock contention instead
+  of aborting a run; `ed7e3ed` a bridge registration health check plus
+  `--check-bridge` in `run_health_check.bat` (first effect at the 08:00
+  trigger); `c7a73b3` retry budget cut to a single 1.0s retry after
+  measurement showed each attempt can already block 30s; `b92c000` a
+  docstring correction in `pipeline_lock.py`. Bridge runs at 13:00,
+  15:00 and 17:00 all completed clean (exit 1, zero deferrals, zero
+  tracebacks), production document counts steady at 2,952.
+
+  **Root cause of the bridge crashes, resolved.** `SPARS_PipelineCycle`,
+  not Codex. All 23 crashes between 2026-11-23 and 2026-12-02 landed at
+  :25-:28 past the hour; that task fires at :25/:55 and its write
+  transactions run median 141s, p90 521s, max 2,983s, with 83% of 608
+  cycles over 30s. The bridge's 28-minute sweep writes straight into it
+  and does not take `scripts.pipeline_lock`. **Owner decision 2026-12-02:
+  retain retry-and-defer; no additional locking or scheduling changes.**
+  Note for anyone reading `app/__init__.py`: the live `busy_timeout=30000`
+  exists only in the release checkout, not in `C:\GitHub\backendtest`
+  (dev) — reading dev instead of release sent this investigation down the
+  wrong path twice.
+
+  **Operational remediation package: audited FAIL, not merged, not
+  deployed.** `C:\GitHub\backendtest\.spars-operations`, branch
+  `remediation/operational-reliability`, tip `e069444`, untouched by the
+  audit. Blockers: `index_minute_recovery.py:299` crashes on 7 of the 9
+  real aliases (unbalanced SQL predicate, reproduced); and its headline
+  evidence is stale — the existing weekly job backfilled all four
+  canonical index partitions on 2026-11-28, so 1,446,476 of the claimed
+  6,353,218 absent rows are already present byte-identical. True gap is
+  4,906,742 rows across the seven aliases with no canonical partition,
+  and extending `minute_data_write_indices.py`'s four-symbol map is
+  likely smaller than the bespoke staging pipeline. Three of the audit's
+  own findings were withdrawn on closer checking (O-2 BSE discovery,
+  D-3 zero-candle, O-1 severity) — read the report before acting on it:
+  https://claude.ai/artifact/LozgaXdiQSBdbjnfwnBmPZ
+
+  **Phase 3.5B financial normalization: audited CONDITIONAL PASS, findings
+  F1-F5 closed today.** `C:\GitHub\backendtest\.spars-normalization`,
+  branch `codex/spars-normalization`, tip `bcd8e54`, working tree clean.
+  Codex's work was uncommitted at handover and is now preserved verbatim
+  in `41ec9f5`, with every correction in its own commit after it:
+  `f473bee` keeps 2.9 GB of rehearsal snapshots out of git, `dad79d0`
+  corrects the component mapping counts, `aca16e7` fixes C19's suppressed
+  cash subtotal, `8768bea` lets callers declare supersession for a
+  filtered Fact slice, `bcd8e54` records the accounting-identity review.
+  Independently verified before accepting: zero production writes (live
+  DB unchanged since 2026-11-24, `candidate_finding` still exactly 3,560),
+  rehearsal SHA-256 exact, all seven table counts exact, all ten
+  per-company active-fact counts exact (748), the 650/18/8 split exact,
+  and all 650 promoted facts present with evidence naming a source
+  document. Honest negatives retained: 0/10 complete panels, 30/60
+  coverage, four of ten companies at zero.
+
+  **Open and unresolved.** Phase 3.5B's full offline regression claim
+  (2,874 tests, ~19 min) is the one claim still unverified — the focused
+  set re-ran clean at 186 passed, but only 186 of the claimed 204 could
+  be identified because the command was never recorded. Two artifacts
+  record results without their method (that regression, and the
+  accounting-identity tolerance), so neither is independently
+  reproducible. `EX-103` BSE historical coverage gap needs measuring
+  before any decision. `EX-104` bridge monitoring is deployed but its
+  first live firing is untested. The NSE 2027 trading calendar is absent
+  and the daily refresh fails closed from 2027-01-01, 29 days out.
+  Priority extraction and `SPARS_PipelineCycle` are scheduled to fire at
+  the same second (:25:55), which accounts for the 31% priority skip
+  rate.
+
+  **Next action:** run the Phase 3.5B full offline regression suite in a
+  window clear of the 2-hourly bridge and the 30-minute extraction cycle,
+  then issue the final Phase 3.5B verdict. No merges or deployments are
+  authorized for either audited package.
+
 - **RECONCILIATION NOTE (this entry added on resume, no new engineering
   work yet): checkpoint was stale by 10 exceptions.** This section's own
   pointer commit (`8851e8c`, "EX-083/EX-084") stopped before EX-085
