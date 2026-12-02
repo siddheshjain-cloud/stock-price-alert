@@ -579,11 +579,24 @@ test evidence are authoritative over this note if they ever disagree
 
   **Phase 3.5B financial normalization: audited PASS, findings F1-F7
   closed.** `C:\GitHub\backendtest\.spars-normalization`,
-  branch `codex/spars-normalization`, tip `0700301`, working tree clean.
-  `6895050` is the commit the green full suite was run against; the
-  four commits after it are the two post-audit date/period fixes and
-  the backfill, and the three after those are the Codex handover and
-  two comment corrections.
+  branch `codex/spars-normalization`, tip `2b8c417`, working tree clean.
+  The full suite is green on the post-audit work as well as on the
+  audited baseline: **2,902 passed, 4 skipped, 1 xfailed, 0 failed**
+  at `827a872`, collected 2,907 against the single-process run's
+  2,907. It ran as five sequential foreground processes, not one --
+  three single-process attempts were killed by the low-system-memory
+  watchdog at 80%, 7% and 55%, none of them a test failure, on an
+  8 GB box with Chrome holding 1.4 GB. The partition and its expected
+  collected total are recorded in the Codex handover so the run is
+  repeatable; an ordering dependency visible only in one interpreter
+  would not have been caught.
+  That run earned its keep: it caught a real defect the focused
+  selection had missed. The static company-scope gate rejected two
+  `SELECT`s on `extracted_fact` in the as_of_date backfill script --
+  the corpus-wide unresolvable count and the primary-key readback.
+  Both reads are sound and now declare themselves with the checker's
+  `financial-query-ok` marker rather than an allowlist entry, so the
+  gate stays live on anything else added to that file (`827a872`).
   Codex's work was uncommitted at handover and is now preserved verbatim
   in `41ec9f5`, with every correction in its own commit after it:
   `f473bee` keeps 2.9 GB of rehearsal snapshots out of git, `dad79d0`
