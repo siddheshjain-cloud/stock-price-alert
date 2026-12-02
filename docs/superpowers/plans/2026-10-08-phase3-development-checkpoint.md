@@ -517,6 +517,39 @@ test evidence are authoritative over this note if they ever disagree
   15:00 and 17:00 all completed clean (exit 1, zero deferrals, zero
   tracebacks), production document counts steady at 2,952.
 
+  **Production data correction applied 2026-12-02 22:13 IST: 787 facts
+  re-dated to remove look-ahead bias.** `ExtractedFact.as_of_date` is
+  the point-in-time retrieval cutoff and is documented as epistemic
+  time, but XBRL staging assigned the reporting-period end to it, so
+  facts read as available on the day their period closed rather than
+  the day they were published. 787 of 1206 `fin.*` facts carried a date
+  earlier than their own source document -- median 101 days, worst
+  1,176 (FY2022 revenue dated 2022-03-31 from a 2025 filing). Any
+  point-in-time query or backtest read those figures before they
+  existed publicly.
+
+  Fixed at both ends: `eee480c` stops new facts being dated that way
+  and makes period identity follow the fiscal period rather than the
+  label spelling (`Q2 FY2027` and `FY2027Q2` were not matching, which
+  was 22 of 25 blocking conflicts in the Choice rehearsal); `d8ad37d`
+  applied the backfill to the live database under explicit owner
+  approval, after a rehearsal on an isolated copy.
+
+  Verified against the pre-write backup rather than from the script's
+  own report: 2504 rows before and after, 787 differing, `as_of_date`
+  the only column that moved anywhere, 787 later and 0 earlier, value
+  and period and scope and fact_type untouched, look-ahead 787 -> 0,
+  integrity ok, 0 foreign-key violations, no other table's count moved.
+  Rollback is a restore from
+  `D:\SPARS-Backups\trading_app.db.pre_asof_backfill_20261202T2212.db`
+  (sha256 `e76ba181...aa5207`, verified faithful before the write).
+
+  The corrected dates are conservative, not exact: they are the earliest
+  cited source's publication date, so a later document carrying
+  comparatives dates its figures after they truly became public. Late
+  understates an edge; early invents one. Recovering true
+  first-availability needs the original filings acquired, which is open.
+
   **Root cause of the bridge crashes, resolved.** `SPARS_PipelineCycle`,
   not Codex. All 23 crashes between 2026-11-23 and 2026-12-02 landed at
   :25-:28 past the hour; that task fires at :25/:55 and its write
