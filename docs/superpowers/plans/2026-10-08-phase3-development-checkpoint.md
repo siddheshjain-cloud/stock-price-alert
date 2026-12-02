@@ -517,6 +517,52 @@ test evidence are authoritative over this note if they ever disagree
   15:00 and 17:00 all completed clean (exit 1, zero deferrals, zero
   tracebacks), production document counts steady at 2,952.
 
+  **Deployed 2026-12-03 01:48 IST: `fe49b40`, NSE session dates now come
+  from the exchange circulars.** Release tip moves `b92c000` ->
+  `fe49b40`, clean fast-forward, one commit, five files. The owner asked
+  to load the official NSE 2027 calendar; that circular does not exist
+  yet -- NSE publishes the following year's in December -- so no 2027
+  dates were added and none were invented. What the request surfaced
+  instead: `MarketDataService` held a hand-written `NSE_HOLIDAYS_2026`
+  set that was wrong on nine weekday dates against the three 2026
+  circulars (shut but called trading: 01-15, 03-03, 03-26, 03-31, 05-28,
+  09-14; trading but called shut: 02-17, 03-25, 05-27) and listed
+  2026-08-15, a Saturday. Three festivals sat one day off -- estimated
+  dates, not transcribed.
+
+  Correcting an earlier statement in this checkpoint's own history: the
+  exposure was described as the daily refresh failing closed from
+  2027-01-01. It does neither. The holiday set feeds only
+  `assess_store_freshness`, which is called by `check_pipeline_health`
+  and nothing in the download path, and it fails **open** -- verified by
+  running it, as of 2027-01-27 the old code expects 2027-01-26, Republic
+  Day. A quiet wrong answer, not a stop.
+
+  Now holidays load from `app/data/nse_trading_calendar.json` via
+  `app/services/trading_calendar.py`, every year cited to its circular
+  and validated on load, and an unconfigured year raises
+  `TradingCalendarError` naming the year and the remedy. The 18:30 IST
+  boundary is deliberately unchanged -- it is this system's refresh time,
+  not the 15:30 close, and adopting the close would report every
+  afternoon stale. The explicit `holidays` override still bypasses the
+  calendar. Special sessions now count as trading days even on a weekend
+  (Muhurat fell on Sunday 2026-11-08).
+  Evidence: 2,713 tests pass on the branch (2,710 passed, 2 skipped, 1
+  xfailed; group totals sum to the collected count), 23 of them new; 39
+  freshness and health-check tests pass again in the live checkout after
+  deployment; the validator CLI reports the 2026 year verified and exits
+  1 under `--expect-year 2027`.
+  To add 2027 when the circular appears: one `years` entry plus
+  `python scripts/market_data/validate_nse_calendar.py --expect-year 2027`.
+  No code change.
+
+  **Separate, pre-existing, NOT from this deploy: the market data store
+  reads DEGRADED with 864 stale symbols and 0 fresh.** Confirmed
+  identical before and after by running the same check against `b92c000`
+  in a pre-deploy worktree -- same 864, same expected session 2026-12-02.
+  `SPARS_MarketDataDailyRefresh` last exited 1 (02-12 04:00). This needs
+  its own investigation and has not had one.
+
   **Production data correction applied 2026-12-02 22:13 IST: 787 facts
   re-dated to remove look-ahead bias.** `ExtractedFact.as_of_date` is
   the point-in-time retrieval cutoff and is documented as epistemic
