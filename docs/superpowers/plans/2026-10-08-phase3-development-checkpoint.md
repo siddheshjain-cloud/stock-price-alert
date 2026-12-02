@@ -544,15 +544,18 @@ test evidence are authoritative over this note if they ever disagree
   D-3 zero-candle, O-1 severity) — read the report before acting on it:
   https://claude.ai/artifact/LozgaXdiQSBdbjnfwnBmPZ
 
-  **Phase 3.5B financial normalization: audited CONDITIONAL PASS, findings
-  F1-F5 closed today.** `C:\GitHub\backendtest\.spars-normalization`,
-  branch `codex/spars-normalization`, tip `bcd8e54`, working tree clean.
+  **Phase 3.5B financial normalization: audited PASS, findings F1-F7
+  closed.** `C:\GitHub\backendtest\.spars-normalization`,
+  branch `codex/spars-normalization`, tip `6895050`, working tree clean.
   Codex's work was uncommitted at handover and is now preserved verbatim
   in `41ec9f5`, with every correction in its own commit after it:
   `f473bee` keeps 2.9 GB of rehearsal snapshots out of git, `dad79d0`
   corrects the component mapping counts, `aca16e7` fixes C19's suppressed
   cash subtotal, `8768bea` lets callers declare supersession for a
-  filtered Fact slice, `bcd8e54` records the accounting-identity review.
+  filtered Fact slice, `bcd8e54` records the accounting-identity review,
+  `d2bd0bd` replaces three stale literal test counts with the
+  one-item-per-parsed-fact invariant (F7), and `6895050` preserves the
+  before/after full-suite logs.
   Independently verified before accepting: zero production writes (live
   DB unchanged since 2026-11-24, `candidate_finding` still exactly 3,560),
   rehearsal SHA-256 exact, all seven table counts exact, all ten
@@ -561,13 +564,20 @@ test evidence are authoritative over this note if they ever disagree
   document. Honest negatives retained: 0/10 complete panels, 30/60
   coverage, four of ten companies at zero.
 
-  **Open and unresolved.** Phase 3.5B's full offline regression claim
-  (2,874 tests, ~19 min) is the one claim still unverified — the focused
-  set re-ran clean at 186 passed, but only 186 of the claimed 204 could
-  be identified because the command was never recorded. Two artifacts
-  record results without their method (that regression, and the
-  accounting-identity tolerance), so neither is independently
-  reproducible. `EX-103` BSE historical coverage gap needs measuring
+  **Open and unresolved.** Phase 3.5B's full offline suite now passes
+  clean and independently: **2,898 passed, 4 skipped, 1 xfailed, exit 0**
+  in 18:05, against 3 failed / 2,895 passed before the F7 fix, with
+  identical skip/xfail/warning counts either side. Both logs are
+  committed under `recovery/`. The previously claimed 2,874 was stale
+  rather than false — it predated the Third Schedule source changes, and
+  the 24-pass difference is 5 tests added by the audit plus 19 added
+  afterwards. Two things are still recorded without their method and so
+  remain unreproducible: the accounting-identity tolerance (bounded
+  between 0.19 and 102 crore by the data itself) and the focused-204
+  command (only 186 of those tests could be identified). Separately,
+  under a tolerance both PAT attribution equations read true whenever
+  share of associates is smaller than it, which costs discriminating
+  power in exactly the area held open for UNO Minda. `EX-103` BSE historical coverage gap needs measuring
   before any decision. `EX-104` bridge monitoring is deployed but its
   first live firing is untested. The NSE 2027 trading calendar is absent
   and the daily refresh fails closed from 2027-01-01, 29 days out.
@@ -575,10 +585,13 @@ test evidence are authoritative over this note if they ever disagree
   the same second (:25:55), which accounts for the 31% priority skip
   rate.
 
-  **Next action:** run the Phase 3.5B full offline regression suite in a
-  window clear of the 2-hourly bridge and the 30-minute extraction cycle,
-  then issue the final Phase 3.5B verdict. No merges or deployments are
-  authorized for either audited package.
+  **Next action:** Codex resumes financial normalization from the audited
+  baseline at `6895050`, per
+  `docs/phase3_5b/HANDOVER_TO_CODEX_2026-12-02.md` in that worktree. The
+  remaining substantive work is coverage, not correctness: 0/10 complete
+  panels, four of ten companies at zero, and the enumerated open
+  components. No merges or deployments are authorized for either audited
+  package.
 
 - **RECONCILIATION NOTE (this entry added on resume, no new engineering
   work yet): checkpoint was stale by 10 exceptions.** This section's own
