@@ -556,12 +556,60 @@ test evidence are authoritative over this note if they ever disagree
   `python scripts/market_data/validate_nse_calendar.py --expect-year 2027`.
   No code change.
 
-  **Separate, pre-existing, NOT from this deploy: the market data store
-  reads DEGRADED with 864 stale symbols and 0 fresh.** Confirmed
-  identical before and after by running the same check against `b92c000`
-  in a pre-deploy worktree -- same 864, same expected session 2026-12-02.
-  `SPARS_MarketDataDailyRefresh` last exited 1 (02-12 04:00). This needs
-  its own investigation and has not had one.
+  **The 864-stale report was a measurement artifact, now investigated
+  and closed. Release tip `471fab6`, deployed 2026-12-03 02:15 IST.**
+  The store was healthy throughout: 1,217,118 rows, history to 2015, and
+  863 of 864 symbols holding 2026-12-01, the last completed session. The
+  single genuine laggard was `SIGMAADV-BE`.
+
+  Root cause of the false 864: freshness compared against an assumed
+  18:30 IST ingest boundary, while `SPARS_MarketDataDailyRefresh`
+  triggers Mon-Fri 04:00 (weekly trigger, DaysOfWeek 62) and took 15m03s
+  on 2026-12-02. Between 18:30 and 04:00 the store was asked for a
+  session nothing had fetched, so every symbol read stale; with no
+  weekend refresh the window ran about 57 hours from Friday. The
+  01:50 check that produced the 864 sat inside it. Now a session is
+  expected only once the refresh covering it has had time to run.
+  Deliberately not a blanket tolerance: `MAX_QUOTE_AGE_DAYS = 3` exists,
+  is accepted as a parameter and is never applied, and enabling it would
+  have hidden a real three-day outage along with the false alarm. A
+  genuine gap still reports stale, with a test for it.
+
+  `SIGMAADV-BE` retired from the live store 02:04, not deleted. Its Kite
+  token 3788033 was rejected as "invalid token", failing the catch-up
+  every run since at least 2026-11-28 and exiting 1 because of it -- one
+  dead symbol holding the whole daily job red and masking real failures.
+  Fully redundant: 2,901 of 2,901 dates also in `SIGMAADV` (token
+  3787009) with 0 differing OHLC and 0 differing volume, re-proven at the
+  moment of the move; `ticker` references only the base symbol. Backup
+  `D:\SPARS-Backups\market_data_retired_SIGMAADV-BE_20261203T0204`
+  (2 files, hashes verified identical before the move), moved to
+  `C:\SPARS_marketdata\retired\symbol=SIGMAADV-BE`, manifest with
+  restore steps at `RETIRED_SIGMAADV-BE.json`. Live store 864 -> 863
+  partitions. It was the only suffixed partition with a base twin and
+  the only one behind; the other 23 are genuine standalone SME/BE
+  listings, all current.
+
+  Health check runs are now datable. The log was an undated pile of
+  OK/UNHEALTHY blocks, so the two historical 864 entries could not be
+  placed in time and a real overnight failure could not be told from a
+  check that ran pre-refresh. Every run now stamps its start with an
+  offset and names the checks enabled.
+
+  Verified on the deployed code: `=== health check
+  2026-12-03T02:15:16+05:30 (checks:market-data,bridge,core) ===` then
+  `OK`, exit 0 -- at the hour that previously reported 864 stale and
+  UNHEALTHY.
+
+  **Coverage exception on this deployment.** `471fab6` carries focused
+  coverage only: 34 tests in `tests/research/test_trading_calendar.py`.
+  The full suite was not run on that branch -- the run was stopped at the
+  owner's request -- and the owner authorized deployment on that basis.
+  `fe49b40` before it did have a full 2,713-test run. A full suite on the
+  current release tip is outstanding.
+  It also supersedes the `TestRefreshWindowUnchanged` tests added hours
+  earlier, which pinned 18:30 as correct: they encoded an assumption, and
+  measurement showed the refresh runs at 04:00.
 
   **Production data correction applied 2026-12-02 22:13 IST: 787 facts
   re-dated to remove look-ahead bias.** `ExtractedFact.as_of_date` is
