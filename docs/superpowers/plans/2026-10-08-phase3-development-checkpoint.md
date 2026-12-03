@@ -501,6 +501,108 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-03 late evening. The recurrence cause of the
+  stored-event defect found and fixed, the remediation validated
+  end-to-end on an isolated copy, and three new exceptions filed.
+  Production is untouched and still holds the defects.** This entry
+  supersedes the two 2026-12-03 entries below it, which remain as
+  history.
+
+  **Work branch: worktree `fix/event-completion-status-gate`, branched
+  from `release/market-data-service` at `40f74d7`, tip `0260020`.** Not
+  merged, not deployed. Record:
+  `docs/direct_event_extractor/EVENT_COMPLETION_GATE_VALIDATION_2026-12-03.md`.
+
+  **The recurrence cause was not a missing rule.** `classify_event_status`
+  existed, was correct, and was already consulted by
+  `event_quality_triage` — where it only *advises*. It was never used to
+  *gate* `candidate_promotion_service.evaluate_candidate`. That is the
+  whole reason 74 defective Facts reached canonical storage: the rule
+  that would have caught them was running and nothing was listening.
+  `completion_status_conflicts_with_category()` closes it (`dc8c349`),
+  routing a conflict to NEEDS_REVIEW rather than discarding, so the
+  development stays available to research intelligence.
+
+  **Three design decisions, each forced by evidence rather than chosen.**
+  The gate reads the **quote only**: a first draft fell back to
+  `description + quote` and a test caught the cost — "Allotment of
+  60,00,000 fully-paid equity shares pursuant to conversion" is a
+  completed allotment that `classify_event_status` reads as `unknown`
+  ("Allotment" is a noun; only "allotted" is a completion verb), so a
+  forward-looking generated description would have blocked a sound Fact.
+  That is the V3 defect in another form, so the signature no longer
+  accepts a description — which also matches the audit, where the 102
+  description-only cases were recorded SUSPECTED precisely because under
+  V4 the quote governs. It **exempts `guidance` and `subsequent_event`**,
+  which keeps the 58 correct Facts correct. And it runs **after** the
+  weak-quote and question checks, because an analyst's question has no
+  completion status to judge — a live test caught that on "…The one
+  which is of INR 475 Crores?", which carries "would".
+
+  **Counts reconciled, and one of them corrected downward.** 132 confirmed
+  findings, 58 of them `event.guidance.*` and correct, so 74 genuine —
+  and then **73**, because one of the 74 was a false positive:
+  "Refex extended participation in its Employee Stock Option Plan (ESOP)
+  to all eligible employees" read as planned on the strength of the word
+  **"Plan" inside the scheme's own name**, the exact collision
+  `classify_event_status` documents and already mitigates, except the
+  mitigation needs a recognised completion verb and "extended" was
+  missing from `_COMPLETED_ACTION` beside "expanded". Adding it costs no
+  true positive: it is the only one of the 74 containing the word.
+  Companies 9-vs-8 is any-finding versus confirmed-only (Choice
+  International is suspected-only). Population 2,504 = 1,247 event +
+  1,207 `fin.*` + 50 other, no event Fact superseded.
+
+  **Future extraction behaviour, measured not asserted.** Replaying the
+  gate over the pre-remediation snapshot
+  (`scripts/direct_event_extractor/validate_completion_gate_20261203.py`):
+  **73 of 74 caught, 0 false positives among the 58 guidance Facts, 0
+  flags outside the audit's confirmed set.** 19 unit tests. Full suite
+  **2,806 passed, 0 failures** in three foreground chunks.
+
+  **Historical remediation, re-counted from the two copies rather than
+  from the script's own log.** 1,247 event Facts + 84 correction rows =
+  1,331; 144 retired by supersession (84 by a new row, 60 as R3
+  duplicates) leaves **1,187 current**, which is exactly what the
+  Research View returns. 0 deletions, 143 evidence links added,
+  integrity clean, 0 FK violations. Residual completion defects 74 → 1.
+  The 1 is deliberate: a creditor-approval scheme that genuinely has not
+  happened, whose correct disposition is a judgement about one corporate
+  action rather than a rule.
+
+  **End-to-end research validation ran through the real service**,
+  `ResearchBrainService.get_company_facts`, with `DATABASE_URL` pointed
+  at the isolated copy read-only — not a reimplementation of the query.
+  **1,187 current event Facts, 205 of them forward-looking**, all 84
+  corrections visible, all 144 retired rows absent from the view but
+  still fetchable with their evidence, **0** current event Facts without
+  an evidence chain. So material guidance, pending actions and future
+  catalysts do remain available to research intelligence: the gate
+  excludes them from confirmed-event promotion, not from the store.
+
+  **Three exceptions filed (`0260020`), and the first is a genuine
+  blocker.** **EX-111** — all 84 correction rows cross `fact_type`, which
+  the EX-042 supersession guard in `record_fact` forbids, so this
+  remediation **cannot be written through the application's own path**.
+  Two correct rules that cannot both hold: EX-042 is right for
+  `fin.raw.*` series, where emptying a series loses a number, but for an
+  event re-categorisation emptying the mis-typed series is the *intent*.
+  **EX-112** — `fact_evidence` cannot distinguish the quote a Fact was
+  extracted from from quotes attached later; three of the remediation's
+  143 added links are consequence clauses in legal future tense on
+  completed actions, so any-quote semantics read them as pending, on
+  remediated data. **EX-113** — the 73 genuine defects are still live.
+
+  **Next action:** nothing pending from me. The three live decisions, in
+  order: resolve **EX-111** (a reclassification operation on the service,
+  or narrow EX-042 to compare series identity — (a) is narrower) because
+  there is no sanctioned write path until then; then authorise the
+  production remediation as a Level 3 stored-data change with its own
+  backup; and separately, merging and deploying the gate is useful on its
+  own and depends on neither. Still outside this authorisation and
+  untouched: production database changes, deployment, paid inference,
+  new architecture.
+
 - **CURRENT STATE — 2026-12-03. Six fixes deployed to live market-data
   code, the exception backlog made canonical and fully triaged, and one
   machine-level blocker cleared by the owner.** This entry supersedes the
