@@ -672,12 +672,72 @@ test evidence are authoritative over this note if they ever disagree
   worth doing before the standard is settled. EX-109 is likewise not a
   blocker.
 
-  **Next action:** no deployment or decision is pending from me. The two
-  things worth picking up are both decisions, not engineering: EX-110,
-  which materiality standard governs — until that is settled the
-  benchmark cannot be re-scored meaningfully and six residual code fixes
-  are wasted work — and the L. T. Elevator figure, which is a wrong
-  number being served now.
+  **EX-110 decided and the standard revised, 2026-12-03 evening.** The
+  owner's independent review of the 13 demoted cases found a conceptual
+  defect that my restatement had faithfully reproduced: **document class
+  must not determine materiality.** v3 excluded "transcripts,
+  earnings-call notices, investor presentations" as routine *document
+  classes* and applied that even when the page supported the
+  description, so three genuinely completed, company-specific actions
+  were excluded purely for their disclosure venue, and a fourth for a
+  generated description that contradicted the filing it cited.
+
+  **V4 approved with six refinements**, specification at
+  `docs/direct_event_extractor/EVENT_MATERIALITY_STANDARD_V4_2026-12-03.md`
+  (`8d98307`), all six applied. Five concerns are now separate —
+  materiality, completion status, event recognition, duplication,
+  promotion eligibility. A management statement is recognised as
+  MANAGEMENT-REPORTED **without mandatory corroboration**; corroboration
+  raises verification status rather than deciding whether a development
+  exists in research intelligence. That single refinement removes the
+  corroboration-lookup dependency the proposal would have introduced,
+  which had been the item flagged as its real engineering cost. Original
+  source wording takes precedence over generated descriptions. Material
+  pending and forward-looking developments are retained for lifecycle
+  tracking through the existing `story_id`, which already exists and is
+  populated on only 168 of 2,504 facts.
+
+  **No corroboration engine is being built, by direction.**
+  Cross-document agreement is obtainable from what exists:
+  `event_proposer` already extracts amount, scale, dates, counterparty
+  and content tokens and `_is_likely_duplicate` already compares them, so
+  running those signals across different documents rather than within one
+  *is* corroboration; plus `duplicate_of_candidate_id`, `fact_evidence`
+  and `story_id`. The missing piece is a query, not an engine — with the
+  caveat recorded that those thresholds were tuned for within-document
+  dedup and are documented as false-merging when loosened, so reuse
+  across documents must be measured before it is trusted.
+
+  **The Venwind duplicate is resolved.** `ev-b26bfb5464ae` and
+  `ev-f154e77260fe` are one event — the incorporation of Venwind Refex
+  Power Limited, stated twice in one investor presentation, same period,
+  same `as_of`, two extraction units, two invented slugs. The first is
+  retained because its category is right (an incorporation is not
+  `capex_commissioning`); the second is linked, not deleted, and removed
+  from scoring. A date conflict is flagged for the owner: one infers 2025
+  from a milestone slide, the other quotes the deck stating "established
+  in 2024"; the quote governs and the deck is internally inconsistent.
+  This is also **the first concrete case of the EX-109 dedup gap costing
+  something real** — a double count the benchmark then carried.
+
+  **Dispositions, 13 of 137, provisional:** 3 recognised, 1 duplicate, 9
+  upheld (8 on completion status, 1 on event type), **0 on source
+  class**. That last figure is the test of whether the defect is fixed.
+  Anchor across standards, same run throughout: frozen 0.9667/0.8788, v3
+  restated 0.8222/0.8605, v4 proposed 0.8667/0.8667, **v4 refined
+  0.8652/0.8652** over 136 scored cases. Every prior version is preserved
+  at its original commit and each revision is additive.
+
+  **Next action:** nothing pending from me. Deferred until quota permits:
+  the remaining **124** benchmark labels to re-adjudicate, a fresh
+  untouched out-of-sample benchmark (v4 was shaped by cases whose labels
+  it changed, so the standing discipline of never gating on a tuning
+  sample applies), a new anchor under v4, and the `event_materiality.py`
+  rework — none started, none to start without separate approval. The one
+  item that is wrong *now* and needs no quota is **L. T. Elevator's
+  `fin.raw.total_assets` FY2026 = 37.42**, still live and not superseded.
+  And the NSE 2027 circular still does not exist; first wrong date
+  2027-01-26.
   Verify any DECISION item against live code or data before acting on
   it: four of the ten in this backlog dissolved that way today, and the
   verification took minutes.
