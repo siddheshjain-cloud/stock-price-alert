@@ -728,14 +728,92 @@ test evidence are authoritative over this note if they ever disagree
   0.8652/0.8652** over 136 scored cases. Every prior version is preserved
   at its original commit and each revision is additive.
 
+  **Stored event-Fact integrity audit, 2026-12-03 evening. V4 conceptual
+  revisions frozen; priority moved to stored-data integrity.** Read-only
+  over all 1,247 event Facts, 50,132 within-company/within-period pairs
+  compared. Nothing merged, deleted, superseded or modified -- the live
+  database's mtime (21:28:17) predates the audit and every count is
+  unchanged after it. Report at
+  `docs/direct_event_extractor/STORED_EVENT_FACT_INTEGRITY_AUDIT_2026-12-03.md`,
+  script and full findings alongside it (`40f74d7`).
+
+  Every detector used is already live in the promotion path --
+  `classify_event_status`, `corrected_category`,
+  `acquisition_miscategorized_as_partnership`, `_extract_signals`,
+  `_is_likely_duplicate`, `_normalize_quote` -- so the findings are
+  reproducible by code the system already relies on rather than by a new
+  judgement. Evidence coverage is complete across all 1,247 Facts, so
+  every completion judgement was made from the **cited quote** per the V4
+  precedence rule, not from the generated description.
+
+  **Confirmed:** **132** Facts stored as completed events whose own quote
+  is forward-looking or pending; **94** same-document semantic duplicate
+  pairs covering 138 Facts; **29** misclassifications into a specific
+  wrong category; **21** duplicate pairs disagreeing on `as_of_date`; and
+  **0** cases of repeated disclosure treated as independent
+  corroboration. 149 distinct Facts carry a confirmed extraction error,
+  138 sit in a duplicate pair, 11 are both. Suspected, separately
+  counted: 187 cross-document duplicate pairs, 68 misclassifications
+  demoted to the catch-all `other`, 110 cross-document date conflicts,
+  102 Facts whose description reads forward-looking while the quote does
+  not, and 202 lifecycle linkage candidates.
+
+  **I corrected my own first pass.** It marked all 97 misclassifications
+  CONFIRMED because a live rule flagged them. Spot-checking found that
+  wrong for the 68 demoted to `other` -- "received a domestic order from
+  a large mining entity in Jharkhand for removal of overburden" is
+  genuinely `order_contract`. Those are now SUSPECTED; only specific
+  re-categorisations are confirmed, and the 29 "-> guidance" cases are
+  independently corroborated because the completion-status rule fails on
+  the same Facts.
+
+  **Duplicate detection is reported as a separately measured capability,
+  as directed, and the numbers justify the instruction.** 138 of the 149
+  confirmed extraction errors -- 93% -- are on Facts in no duplicate
+  pair, so de-duplicating the store would conceal almost none of the
+  extraction error; the 11 overlapping Facts must be fixed on their own
+  terms, not retired as duplicates. And only **1 of the 94** confirmed
+  pairs has an identical normalised quote: the other 93 were caught by
+  category-plus-signal agreement, the Venwind shape. Exact-quote matching
+  would have missed nearly all of them, which is direct evidence for
+  EX-109 and against trusting quote identity as the dedup key.
+
+  **Concentration:** Refex 73 extraction errors / 55 duplicate pairs, GP
+  Eco 57/12, SBI 29/15, AXISCADES 1/7, Chemplast 0/3, UNO Minda 1/0, HDFC
+  Bank 0/1, Chemkart 0/1. Refex and GP Eco account for 130 of the 149,
+  both being the companies most covered by concall transcripts, which is
+  where forward-looking language lives -- and the same two companies most
+  used in the six-quarter panels.
+
+  **Analytical consequences recorded:** guidance counted as achievement
+  in any event count, capacity-commissioned total or order-book tally
+  built over the 132; double counting from duplicate pairs that can carry
+  *conflicting* particulars, as Venwind's 2024-versus-2025 shows; 21
+  `as_of_date` conflicts, which is the point-in-time retrieval cutoff and
+  therefore the same defect class as the 787-Fact look-ahead corrected on
+  2026-12-02; false corroboration currently nil but structurally
+  unguarded; and 202 unlinked pending-to-completed lifecycles, so a
+  demerger "awaiting lender NOCs" and its later completion read as two
+  unrelated events.
+
+  **Explicitly not asserted:** that every Fact without a `story_id` needs
+  one. 1,079 event Facts lack one; 202 linkage candidates are proposed on
+  evidence and the remaining 877 are not claimed to be defective. No
+  remediation is proposed and none should be inferred -- correcting 132
+  canonical Facts is a stored-data change needing its own authorisation,
+  scope and backup.
+
   **Next action:** nothing pending from me. Deferred until quota permits:
   the remaining **124** benchmark labels to re-adjudicate, a fresh
   untouched out-of-sample benchmark (v4 was shaped by cases whose labels
   it changed, so the standing discipline of never gating on a tuning
   sample applies), a new anchor under v4, and the `event_materiality.py`
   rework — none started, none to start without separate approval. The one
-  item that is wrong *now* and needs no quota is **L. T. Elevator's
-  `fin.raw.total_assets` FY2026 = 37.42**, still live and not superseded.
+  items that are wrong *now* and need no quota are **the 132 event Facts
+  storing guidance as completed delivery** -- the largest confirmed
+  stored-data defect open, and a remediation decision rather than an
+  engineering one -- and **L. T. Elevator's `fin.raw.total_assets`
+  FY2026 = 37.42**, still live and not superseded.
   And the NSE 2027 circular still does not exist; first wrong date
   2027-01-26.
   Verify any DECISION item against live code or data before acting on
