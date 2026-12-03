@@ -501,6 +501,167 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-03. Six fixes deployed to live market-data
+  code, the exception backlog made canonical and fully triaged, and one
+  machine-level blocker cleared by the owner.** This entry supersedes the
+  2026-12-02 entry below it, which remains as history.
+
+  **Live code: `C:\SPARS-release\backendtest`, branch
+  `release/market-data-service`, tip `b83f5d2`, working tree clean.** Six
+  behaviour changes went live today, each fast-forwarded under separate
+  owner approval and verified in place:
+
+  - `fe49b40` NSE session dates now come from the exchange circulars.
+    The hand-written `NSE_HOLIDAYS_2026` set was wrong on nine weekday
+    dates and contained 2026-08-15, a Saturday — the signature of
+    estimated festival dates. An unconfigured year now raises
+    `TradingCalendarError` naming the year rather than guessing.
+  - `471fab6` a session is expected only once its refresh has run.
+    Freshness compared against an assumed 18:30 boundary while
+    `SPARS_MarketDataDailyRefresh` triggers Mon-Fri at 04:00, so between
+    18:30 and 04:00 — and all weekend — every symbol read stale. That is
+    what produced the "stale (864)" report. Also stamps every health
+    check run with its time; the log had been undated.
+  - `86079fc` a dead instrument token is quarantined rather than failing
+    the run. `SIGMAADV-BE`'s token had failed every day since
+    2026-11-28 and held the daily refresh at exit 1 permanently. New
+    exit 3 means "all fetchable symbols current, some tokens need
+    re-resolution". Guard: ten or more invalid-token errors in one run
+    is treated as a session failure, since kiteconnect reports both
+    conditions identically.
+  - `555cad4` **the most consequential change of the day, and a repair
+    of my own regression.** `471fab6` added `time` to the `datetime`
+    import, shadowing the `time` module this file already imports and
+    uses for `time.monotonic()` in `_partition_lock`. Every `ingest_csv`
+    call raised `AttributeError`. That is the write path for all 863
+    symbols: the 04:00 refresh would have failed on every one. It was
+    live for about 35 minutes and was caught only because the full suite
+    was run — 10 of 12 ingest tests failed on it. I had deployed
+    `471fab6` after running a single test file.
+  - `a70c3a2` a security that did not trade is not stale data. The
+    refresh records the windows it asked for and got no candles back;
+    freshness excuses a symbol only when the expected session falls
+    inside such a window. Two guards in opposite directions: above 25%
+    of the batch nothing is recorded (the 2026-11-25 log shows 864 of
+    864 returning zero candles — a feed outage, not a quiet market), and
+    past 10 sessions behind a symbol is reported anyway so a delisting
+    cannot hide.
+  - `3d3bb0d` + `962a659` discovery and acquisition are counted at last
+    (EX-105). The bridge is the only process that reads the whole
+    manifest and it discarded everything that was not `STORED` — which
+    is precisely the part describing discovery. `962a659` fixes a defect
+    in `3d3bb0d`: the metrics path was a module constant, so every test
+    exercising the bridge loop wrote its fixture over the live file, and
+    the health check duly reported that discovery had stopped for 612
+    days. The location now belongs to the entrypoint.
+
+  **Both overnight jobs confirmed on the new code.** The 04:00 refresh
+  ran all four steps at exit 0 for the first time — 24 indices, 95
+  watchlist, 744 catch-up with `quarantined=0`, 259 futures, no FAIL
+  lines — and 744 symbols ingested through the path `555cad4` had
+  repaired. Store advanced to 2026-12-02, 860 of 863 symbols current,
+  freshness FRESH. The 08:00 health check produced the first timestamped
+  entry in that log's history and reported 3 stale rather than 864; those
+  three were the no-trade securities, which `a70c3a2` addresses from the
+  next refresh onward.
+
+  **First real discovery metrics, from the 11:00 bridge run.** Manifest
+  4,578 rows: STORED 3,881, DUPLICATE_EXACT_BINARY 631,
+  MANUAL_UPLOAD_QUEUED 64, DISCOVERED 2; newest document date
+  2026-12-03, so the feed is alive — a question that could not be
+  answered at all 24 hours earlier. It immediately surfaced **67 rows
+  discovered but never acquired, oldest dated 2024-12-17**, where EX-101
+  had recorded 19 from a manual inspection. The bridge also recorded its
+  first ever exit 4 (rows deferred under write-lock contention) on the
+  09:00 and 11:00 runs, with 13:00 and 15:00 back to the normal exit 1.
+
+  **The exception backlog is now canonical, complete and readable.**
+  It was none of those: the same tracked file had diverged across three
+  branches with no copy holding everything. Release had EX-103..EX-109
+  but not EX-097..EX-102, the operations branch had the reverse, dev sat
+  seven entries behind. All 94 shared ids were verified byte-identical,
+  then EX-097..EX-102 were merged into the release copy verbatim
+  (`f2b2a4e`); the dev and operations copies now carry a NOT CANONICAL
+  banner. Every one of the 112 entries carries a one-line **Triage
+  status** (`ea7b9ee`, `c3ab9b4`): **CLOSED 57, OPEN 43, DECISION 8,
+  BLOCKED 1, ACCEPTED 2, NOT-AN-ENTRY 1, NEEDS-REVIEW 0**. Before this,
+  53 entries had a `Current status` field, 27 used a different label and
+  the rest described their state in prose or not at all.
+
+  **Five new entries, and five corrections.** New: EX-105 discovery
+  uninstrumented (now CLOSED), EX-106 priority exit code undefined,
+  EX-107 the 1,051 metadata differences, EX-108 no-trade securities (now
+  CLOSED), EX-109 the dedup slug. Corrected after checking live state
+  rather than the prose: EX-088 and EX-086 had stale Required-action
+  fields answered by their own later updates; **EX-081's 1,439-symbol
+  backfill had already run on 2026-11-22** (ledger: 1,387 WRITTEN, 52
+  NO_VALID_DATA, 679,690 rows, all partitions on disk) and the owner
+  authorized it anyway; **EX-046's Refex PAT correction was already
+  applied** — the superseded facts differ from their replacements by
+  exactly the NCI amount, 0.3948 for FY2025 and 0.3679 for FY2026; and
+  EX-045's Chemkart half-year cadence is already recorded as `FY2026H1`.
+  **EX-109 overstated its own gap**: the guard is a four-check cascade
+  whose second check is exact normalized-quote matching — the
+  evidence-span dedup I then recommended building — added 2026-11-08 for
+  this same defect. Sampling is already `temperature 0.0`. No change was
+  made.
+
+  **EX-043 closed, and it was 126 directories not one.** Unreadable
+  pytest scratch directories across five roots, including the
+  `pytest-of-Home` temp root the entry names. Not fixable from this
+  session: `takeown` reports no administrative privileges, `icacls`
+  exits 5, `Get-Acl` throws, `dir /q` cannot resolve the owner SID. The
+  owner ran a gated repair script elevated, in two passes — the second
+  because my first inventory enumerated only two directory levels and
+  missed 10 nested cases, among them the three in `C:\GitHub\backendtest\.spars-normalization` `recovery/`
+  that had broken a `robocopy /S` earlier in the day. Verified
+  independently afterwards: 0 unreadable pytest directories, 0
+  unreadable directories of any name under either repository, `git
+  status` clean of permission warnings across all four worktrees, that
+  robocopy now exits 0, and `tests/migrations/test_baseline_fresh.py` —
+  the exact test recorded as always erroring — passes with no temp
+  override at all. The EX-036 default path works; the isolated-root
+  workaround is no longer needed for certification.
+
+  **Codex: active, productive, still not committing.** Working in
+  `D:\SPARS-Dev`, not the git worktree — 222 text artifacts written today,
+  branch tip unchanged, worktree clean. Its own EX-109 restage audit is
+  the best evidence produced on that question: 3,635 candidate rows
+  across all ten pilot companies, 197 repeated exact evidence+value
+  groups, **0 with multiple fact_type slugs, 0 with multiple open
+  candidates**, and a correct refusal to treat the source-unit id as an
+  evidence span because one unit can cover several statement rows. Four
+  notes were committed to `codex/spars-normalization` (`1421aef`,
+  `29d1397`, `9d1202e`, `4c5401f`) telling it what to copy and what to
+  leave; the robocopy command in the first version was wrong (`/S`) and
+  two paths in it were mangled. Production untouched by it:
+  `extracted_fact` still 2,504, newest fact 2026-11-24.
+
+  **Open and unresolved.** The eight DECISION items are the shortest
+  useful list: EX-063 (64 manual-queue rows at http_403, up from the 48
+  recorded — accept or authorize investigating a download pattern),
+  EX-066 (Group D product scope), EX-086 (minute coverage — already
+  705 partitions against 5,773 daily, so the real question is the
+  5,068-symbol gap, not NIFTY 500), EX-094 (futures minute data stops at
+  2023-02-28 and the ~3.76-year gap is unfillable and widening), EX-096
+  (**L. T. Elevator's `fin.raw.total_assets` FY2026 = 37.42 is still
+  live, not superseded, ten days after the figures were first
+  requested**), plus EX-045/EX-046 now shown resolved and EX-109 shown
+  pre-existing. **The NSE 2027 calendar is still absent** and NSE has
+  not published the circular; the first date the live system would get
+  wrong is 2027-01-26, and it now fails loudly rather than guessing.
+  Autonomous promotion remains gated on the benchmark — precision 0.768,
+  recall 0.457 — and its two named recall causes, unnamed annexures and
+  Indian number formatting; EX-109 is not the blocker I claimed it was.
+
+  **Next action:** no deployment or decision is pending from me. If
+  anything is picked up next it should be the two named recall causes
+  behind the 0.457, since that is what actually gates autonomy, and the
+  L. T. Elevator figure, which is a wrong number being served now.
+  Verify any DECISION item against live code or data before acting on
+  it: four of the ten in this backlog dissolved that way today, and the
+  verification took minutes.
+
 - **CURRENT STATE — 2026-12-02. Two independent audits ran today; one
   workstream went live, one was failed and held.** This entry supersedes
   the reconciliation note below it, which remains as history.
