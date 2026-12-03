@@ -501,6 +501,109 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04. The event-intelligence workstream is
+  complete and validated on copies. EX-111, EX-112 and EX-114's
+  immediate blockage are resolved in code; EX-113 is blocked on nothing
+  but authorisation to touch production.** This entry supersedes the
+  2026-12-03 entries below it, which remain as history.
+
+  **Work branch: worktree `feat/event-intelligence-integrity`, tip
+  `6c012ca`, branched from `release/market-data-service`.** Not merged,
+  not deployed. Record:
+  `docs/direct_event_extractor/EVENT_INTELLIGENCE_INTEGRITY_2026-12-04.md`.
+  Reproduce every number with
+  `python scripts/direct_event_extractor/validate_event_intelligence_20261204.py`.
+
+  **The remediation was proven on 2026-12-03 and could not be shipped**,
+  because it had been performed with direct SQL against four operations
+  the application did not have. All four now exist, so the whole
+  correction has been re-run through `ResearchBrainService` — meaning the
+  issuer-identity gate, the evidence requirement, the supersession check
+  and fact immutability applied to a bulk correction for the first time.
+
+  **EX-111 — supersession compares the series, not the string.**
+  `fact_series_identity()` reads an event's series as `("event", slug)`,
+  excluding the category, which is the one thing a re-categorisation
+  changes; outside the event namespace it stays the whole `fact_type`, so
+  the UNO `fin.raw.pat` case EX-042 was raised for is still refused.
+  `reclassify_fact()` is the sanctioned operation, narrowed so it cannot
+  become a general series move. All 84 of the earlier run's correction
+  rows crossed `fact_type` and none would have survived `record_fact` —
+  that is why it had to bypass the ORM.
+
+  **EX-112 — a link now says what its quote is doing.** SOURCE (the quote
+  the Fact was extracted from), CORROBORATING (an independent later quote
+  that also asserts it — the UNO shape, and what makes cross-document
+  agreement measurable without a corroboration engine), CONTEXT (asserts
+  nothing: *"Consequent to the said allotment, the Paid-up Equity Share
+  Capital … shall be Rs. 11,95,08,000/-"* on a completed allotment).
+  `asserting_quotes()` excludes CONTEXT. The backfill is exact, not a
+  heuristic: 2,541 SOURCE / 191 CORROBORATING / 0 unexplained measured on
+  production, and re-applying it to an isolated copy reproduced exactly
+  those numbers.
+
+  **EX-113 — duplicates became their own relation.** `fact_duplicate`
+  records two Facts as one event without faking a supersession (they
+  usually sit in different series, so a revision would retire a series
+  that was never revised — EX-042 by another route) and without editing
+  either immutable row. `get_company_facts` excludes duplicates as well
+  as superseded rows, and neither exclusion deletes anything.
+
+  **EX-114 — I filed it wrong, and the correction matters more.** Not
+  "`story_id` was added out-of-band with no migration": that migration
+  exists, with model, services and tests, in `7a15bc3`. What is true is
+  that **production is stamped `20261124_01`, a revision the release
+  lineage does not contain**, so my new revisions — naturally chained
+  from what that branch believes the head to be — could never have been
+  applied to production at all. Caught only by applying them to a real
+  copy rather than to fixtures. Chain is now `20261124_01 →
+  20261203_01 → 20261203_03`, with the original revision cherry-picked
+  so the column keeps its provenance.
+
+  **Two corrections found by running against real data, not fixtures.**
+  The evidence-role backfill marked **619** links on its first attempt
+  where the measured answer is 191: the PROMOTED-decision match alone
+  catches 1,824 of 2,732 links, because a Fact created *by* a promotion
+  also has one; and comparing timestamp *strings* of differing precision
+  is not a time comparison. And the first remediation run failed 14
+  times, correctly: `assign_story` refused to overwrite
+  `refex_mobility_ev_demerger` and `sbi_fy2627_rpt_framework` with
+  generated `story-dup-` slugs. The set-once guard caught a flaw in my
+  rule; R5 now adopts an existing story and reports genuine conflicts
+  instead of guessing.
+
+  **Remediation, through the application, 0 failures:** 60 duplicate
+  groups retiring 78, 67 completion reclassifications, 16 specific
+  category corrections, 8 event-date corrections, 60 lifecycle stories,
+  135 correctly skipped as not defects.
+
+  **Validated on the isolated copy:** completion-status defects **73 →
+  0**; **0** rows deleted, 91 added; 0 evidence rows or links deleted;
+  **169/169** retired rows still readable *with their evidence*;
+  `integrity_check` ok, 0 FK violations; 0 pre-existing story
+  assignments overwritten. Through `get_company_facts` itself:
+  **1,169 current event Facts, 204 of them forward-looking and still
+  visible to research**, 0 unsourced, 0 CONTEXT quotes read as
+  assertions, 78/78 retired duplicates still fetchable.
+
+  **Production untouched, verified not assumed:** `extracted_fact`
+  byte-identical to its pre-remediation snapshot, still stamped
+  `20261124_01`, no `role` column, no `fact_duplicate`, **all 73 defects
+  still live**. Backup
+  `D:\SPARS-Backups\trading_app.db.pre_sanctioned_remediation_20261204.db`,
+  sha256 `250003366c2b38bc35ba11cca35e1e3f…`, verified.
+
+  **Next action — one decision, yours.** Authorise the production step,
+  which is two things in one window: `alembic upgrade head`
+  (`20261203_01`, `20261203_03` — both idempotent, reversible, and now
+  applied to a real copy of production rather than only to fixtures),
+  then the remediation run (73 defects corrected, 78 duplicates retired,
+  91 rows added, nothing deleted). That is a Level 3 stored-data change.
+  Separately, merging and deploying the completion gate from
+  `fix/event-completion-status-gate` is useful on its own and depends on
+  none of it. Still outside this authorisation and untouched: production
+  database changes, deployment, paid inference.
+
 - **CURRENT STATE — 2026-12-03 late evening. The recurrence cause of the
   stored-event defect found and fixed, the remediation validated
   end-to-end on an isolated copy, and three new exceptions filed.
