@@ -650,14 +650,34 @@ test evidence are authoritative over this note if they ever disagree
   pre-existing. **The NSE 2027 calendar is still absent** and NSE has
   not published the circular; the first date the live system would get
   wrong is 2027-01-26, and it now fails loudly rather than guessing.
-  Autonomous promotion remains gated on the benchmark — precision 0.768,
-  recall 0.457 — and its two named recall causes, unnamed annexures and
-  Indian number formatting; EX-109 is not the blocker I claimed it was.
+  **Autonomous promotion is gated on a definition, not on code (EX-110,
+  filed 2026-12-03).** Correcting this entry's own earlier statement: the
+  precision 0.768 / recall 0.457 figures are from 2026-11-06 and were
+  superseded two days later. Both named recall causes — unnamed
+  annexures and Indian number formatting — were fixed in `5bc43a9` with
+  positive tests and negative controls, and both are verified present in
+  deployed release code (`_header_scale()` at
+  `event_claim_grounding.py:227`; the widened verbs, numeric particulars
+  and hyphen normalisation at `event_materiality.py` 289/318/327).
+  Current measured result is precision **0.9516** / recall **0.6277**,
+  and gates G1 through G4 all **pass**. Only consistency condition 5
+  fails, because it compares against an anchor scored under a different
+  rubric. Two materiality standards are on record — the frozen one
+  treats measurable guidance as material, the v3 one requires a
+  completed action and treats transcripts, presentations and pending
+  actions as routine — and 24 of the 31 demotions that cost 24 true
+  positives are that disagreement working as designed. No code satisfies
+  both; the best achievable under v3 is 0.9639/0.8511, still short of
+  the anchor. Six residual cases are genuine code candidates and are not
+  worth doing before the standard is settled. EX-109 is likewise not a
+  blocker.
 
-  **Next action:** no deployment or decision is pending from me. If
-  anything is picked up next it should be the two named recall causes
-  behind the 0.457, since that is what actually gates autonomy, and the
-  L. T. Elevator figure, which is a wrong number being served now.
+  **Next action:** no deployment or decision is pending from me. The two
+  things worth picking up are both decisions, not engineering: EX-110,
+  which materiality standard governs — until that is settled the
+  benchmark cannot be re-scored meaningfully and six residual code fixes
+  are wasted work — and the L. T. Elevator figure, which is a wrong
+  number being served now.
   Verify any DECISION item against live code or data before acting on
   it: four of the ten in this backlog dissolved that way today, and the
   verification took minutes.
