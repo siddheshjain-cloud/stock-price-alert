@@ -501,6 +501,80 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 14:48. EX-115 DEPLOYED AND CORRECTED IN
+  PRODUCTION. `as_of_date` is now the public disclosure date throughout:
+  all 1,169 current event Facts are dated at their earliest evidenced
+  disclosure, look-ahead 98 to 0, with no occurrence date inferred
+  anywhere.** Supersedes the 16:40 entry below.
+
+  **Live code: `C:\SPARS-release\backendtest`, `release/market-data-service`,
+  tip `935da19`, tree clean. Database stamp `20261204_01`.** The owner
+  executed the fast-forward manually; everything either side of it was
+  automated.
+
+  **Sequence.** Writers quiesced 14:42 (none mid-run, no python
+  processes; the 14:25 priority extraction had already completed).
+  Verified backup `instance\trading_app.db.scheduled-backup-20261204_091232.db`
+  (file sha256 `8c44b0ee…`), independently confirmed identical to live —
+  stamp, 2,595 facts, 2,823 links, 78 duplicates, row digest
+  `dbea69cd…` — and re-confirmed still identical immediately before
+  writing. Owner's merge ~14:44. Migration 14:45. Correction dry run
+  then commit 14:46. Validation 14:46–14:47. Writers restored 14:47.
+  Confirmation cycle 14:47.
+
+  **Migration `20261204_01`** added `extracted_fact.event_date`. Purely
+  additive and verified so: column present, **0 populated**, and the
+  row digest over every Fact's assertion columns **unchanged** at
+  `dbea69cd…`.
+
+  **Correction, through `ResearchBrainService`, 0 failures:** 981 already
+  correct, 98 dated *before* disclosure, 90 *after*, **0 undatable**.
+  Journal:
+  `logs/direct_event_extractor/as_of_correction_journal_production_20261204.json`.
+
+  **Production outcome, measured:**
+
+  | | Before | After |
+  |---|---:|---:|
+  | dated at their disclosure | 981 | **1,169** |
+  | dated before disclosure (look-ahead) | 98 | **0** |
+  | dated after disclosure | 90 | **0** |
+
+  **0 occurrence dates written**, as directed. **0 rows deleted**, 188
+  added (2,595 to 2,783), 0 evidence rows or links deleted, all 188
+  predecessors still readable with their original dates, all 188
+  corrections carrying at least one asserting quote, 78 duplicate
+  records untouched, **0 stories overwritten**, no row superseded twice,
+  `integrity_check` ok, 0 FK violations.
+
+  **Research visibility, through `get_company_facts` itself:** 1,169
+  current event Facts, **204 forward-looking still visible**, 0 without
+  an asserting quote. Excluding a development from confirmed-event
+  promotion still does not remove it from research.
+
+  **Normal operation confirmed.** Pipeline cycle triggered 14:47,
+  `SUCCESS`, last result 0, cycle rows 699 to 703, **0** errors in its
+  log block — no missing-column faults from the new schema. Writers Ready
+  (14:55 / 15:00 / 20:25). Nothing missed: the window was 14:42–14:47 and
+  no scheduled run fell inside it.
+
+  **The two corrections the owner made before this went out**, both of
+  which removed an assumption of mine: no occurrence date is ever
+  inferred from an erroneous `as_of_date`, because a future event is
+  routinely disclosed before it occurs and no ordering between the
+  columns may be assumed; and the `document_date` disclosure fallback is
+  now checked rather than assumed, enforced by the one invariant that
+  holds independently (a period-reporting document cannot be published
+  before its period ends) and measured sound three ways on the live
+  corpus.
+
+  **Next action:** nothing pending from me, nothing half-applied. Open
+  items unchanged: **EX-116** (five historical supersession links
+  crossing a series or period, 0 introduced by any of this work, one of
+  them the original EX-042 incident still uncorrected — five individual
+  judgements) and **EX-109**'s live-Groq intermittent. The branch is 1
+  commit ahead of the deployed tip (`9d14ecc`, backlog only).
+
 - **CURRENT STATE — 2026-12-04 16:40. EX-115 resolved in code after the
   owner corrected two unwarranted assumptions in my first attempt.
   Re-rehearsed clean on a fresh copy of current production; production
