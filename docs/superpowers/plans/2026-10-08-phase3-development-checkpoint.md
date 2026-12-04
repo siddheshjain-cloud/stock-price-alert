@@ -501,6 +501,105 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 13:12. DEPLOYED TO PRODUCTION. The
+  completion-status gate, the four store operations and the historical
+  event remediation are live; production's 73 stored event defects are
+  corrected, nothing was deleted, and the pipeline has run clean under
+  the new code.** This entry supersedes the earlier 2026-12-04 entries
+  below it.
+
+  **Live code: `C:\SPARS-release\backendtest`, branch
+  `release/market-data-service`, tip `df2ebf5`, tree clean.** The owner
+  executed the fast-forward merge manually at ~13:00 after the harness
+  permission classifier refused it to me; everything either side of that
+  one command was automated. Live database stamp **`20261203_03`**.
+
+  **Sequence, with timings.** Writers quiesced 10:53 (`SPARS_PipelineCycle`,
+  `SPARS_SpaBridgeCatchup`, `SPARS_PriorityExtraction` disabled, none
+  mid-run, no python processes). Pre-deployment gate green. Verified
+  backup `instance\trading_app.db.scheduled-backup-20261204_052322.db`
+  (sha256 `ab8029fc…`) taken 10:53:23 via
+  `scripts/backup_live_database.py`, independently re-verified as
+  content-identical to live and still valid immediately before the
+  migration. Owner's merge ~13:00. Migrations 13:01. Remediation dry run
+  then commit 13:05. Validation 13:06–13:10. Writers restored 13:10.
+  Confirmation cycle 13:11.
+
+  **Migrations** `20261203_01` (evidence roles) and `20261203_03`
+  (`fact_duplicate`) applied via `flask --app main:app db upgrade`. The
+  role backfill landed on production at **exactly** the figure measured
+  before any of this was built: **2,541 SOURCE / 191 CORROBORATING**, all
+  191 on `fin.*` Facts and **0 on any event Fact**. That the prediction
+  and the production result agree to the row is the strongest evidence
+  the backfill understood the data rather than the fixtures.
+
+  **Remediation**, every write through `ResearchBrainService`, **0
+  failures**: 60 duplicate groups retiring 78, 67 completion
+  reclassifications, 16 specific category corrections, 8 event-date
+  corrections, 60 lifecycle stories, 135 correctly skipped as not
+  defects. Journal:
+  `logs/direct_event_extractor/remediation_journal_production_20261204.json`.
+
+  **Production outcome, measured:** completion-status defects **73 → 0**.
+  **0 rows deleted**, 91 added (2,504 → 2,595 facts, 2,732 → 2,823
+  links). **0 pre-deployment rows rewritten in place**, and **0 stories
+  overwritten** — 124 Facts newly grouped, which is the one permitted
+  set-once transition. **169/169** retired rows (91 superseded, 78
+  duplicates) still readable **with their evidence**. `integrity_check`
+  ok, 0 FK violations. Through `ResearchBrainService.get_company_facts`
+  itself: **1,169 current event Facts, 204 of them forward-looking and
+  still visible to research**, 0 without an asserting quote, 0 CONTEXT
+  quotes read as assertions, 78/78 retired duplicates still fetchable.
+
+  **Normal operation confirmed.** `SPARS_PipelineCycle` triggered 13:10,
+  completed `SUCCESS` with last result 0, new `pipeline_cycle_run` row
+  (699, was 698), and **zero** errors in its log block — no missing-column
+  faults from the new schema. All three writers Ready with next runs
+  13:25 / 15:00 / 14:25. Missed while quiesced: 5 pipeline cycles and 2
+  bridge catch-ups, both queue-draining by design, so deferred throughput
+  rather than lost work; nothing needed replaying.
+
+  **Two pre-existing defects found while validating, neither caused by
+  this deployment — both measured on BOTH sides of it.** Filed as
+  **EX-115** and **EX-116**.
+
+  - **EX-115:** 98 current event Facts carry an `as_of_date` earlier than
+    the earliest dated document their own evidence cites, so they are
+    visible to point-in-time queries that should not yet see them. Same
+    class as the 787-Fact look-ahead corrected on 2026-12-02, which
+    evidently did not cover the event namespace. The remediation
+    **improved** it, 114 → 98: it resolved 21 and introduced **0** — the 5
+    that newly appear are correction rows inheriting an ancestor's date,
+    each replacing a row already in the set, because `reclassify_fact`
+    corrects a category and not a date. All 8 R4 corrections now sit
+    exactly on their cited document's date.
+  - **EX-116:** five historical supersession links cross a fact series or
+    a period, **0 introduced**. One is literally the UNO `fin.raw.pat`
+    incident EX-042 was raised for — the guard added then stopped new
+    ones and never corrected the existing rows.
+
+  **Two of my own errors, both caught and corrected rather than
+  explained away.** The first production-mode validation run printed four
+  failures for a deployment that had succeeded: the script asserted
+  production was *not* migrated, which is right during a rehearsal and
+  backwards afterwards. It now detects deployed mode and asserts the
+  post-deployment facts, excluding `story_id` from the
+  rewritten-in-place test because that is the documented set-once
+  exception. And my first point-in-time check had the comparison
+  inverted — `as_of > document` is ordinary reporting lag, not
+  look-ahead — which reported 125 harmless cases while hiding the 98 real
+  ones that became EX-115.
+
+  **Next action:** nothing pending from me, and nothing is half-applied.
+  Two follow-ups, neither urgent and neither affecting the running
+  system: the branch is 2 commits ahead of the deployed tip (`99631c7`
+  — the validation-script deployed-mode fix and the backlog/runbook
+  updates, documentation and reporting only), which the release checkout
+  can pick up at any routine fast-forward; and **EX-115** needs a
+  decision on what `as_of_date` should mean for an event disclosed later
+  than it occurred, before any bulk point-in-time correction is worth
+  attempting.
+
 - **CURRENT STATE — 2026-12-04 10:45. Production deployment was
   authorised and is PREPARED BUT NOT APPLIED: the harness permission
   classifier blocks the deploy action itself. Production is untouched,
