@@ -501,6 +501,97 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 late. Workstream closed. EX-109 closed,
+  EX-116 adjudicated (one production write pending), branches
+  consolidated 52 to 15, and the remaining debt measured and recorded.**
+  Supersedes the 14:48 entry below, which stands as the deployment
+  record.
+
+  **Branch:** `feat/event-intelligence-integrity`, tip `4bcdc7a`.
+  Deployed tip is `935da19`; the branch is ahead only by documentation,
+  the EX-116/EX-109 changes and the shared-guard extraction — no
+  deployed behaviour differs. Record:
+  `docs/SPARS_CONSOLIDATION_AND_DEBT_2026-12-04.md`.
+
+  **EX-116 — four of five are not defects, one is.** Two are
+  `fin.derived.ebitda_v1 -> _v2`, a deliberate formula revision with the
+  version in the name: one series, so an empty v1 is the intent.
+  `fact_series_identity` now strips a trailing `_v<N>`, narrowly enough
+  that `fin.raw.pat` and `fin.raw.pat_attributable_to_owners` stay two
+  series. One is a legitimate period relabel of `credit_rating_status`,
+  which answers the entry's own question: `record_fact` must **not** also
+  forbid crossing a period, since that would block correcting a
+  mislabelled period. One is the earlier half of the UNO relabel chain.
+
+  The fifth is EX-042's harm in the data rather than the rules: UNO Q1
+  FY2027 CONSOLIDATED attributable PAT = ₹296 cr is **absent**, not
+  wrong, while total PAT 306.72 correctly occupies the sibling series —
+  and its evidence is unambiguous ("PAT attributable to shareholders
+  grew 24% to INR296 crores"). Absent is the harder error to notice,
+  because nothing contradicts it. The repair re-records it from its own
+  evidence and supersedes nothing; rehearsed on a copy of current
+  production (series 0 → 1, total PAT unchanged, 1 row added, 0 deleted,
+  integrity clean) and idempotent on a second run. Cross-series links
+  4 → 2, the remainder being that historical chain, repaired by
+  restoring the series rather than rewriting history. **One production
+  write of 1 row is pending authorisation.**
+
+  **EX-109 — closed, residual accepted with evidence.** The dedup key
+  still depends on a model-invented slug; the narrow residual is
+  accepted because the alternative was *measured and rejected* —
+  loosening the overlap check false-merged Refex's recurring pond-ash
+  filings, which are genuinely distinct deals sharing boilerplate, and
+  merging two real events is worse than duplicating one. What changed is
+  honesty about the test: both live-API tests now carry
+  `@pytest.mark.live_api`, deselected by default. Their file always said
+  "run deliberately, on demand" while `testpaths` collected them every
+  run — so they failed intermittently for reasons outside the code, and
+  a suite that cries wolf stops being read.
+
+  **Consolidation — branches 52 → 15, worktrees 29 → 14.** 36 labels
+  deleted, 15 stale worktrees removed, **no commit lost and verified so**:
+  every tip proven an ancestor of release with zero unique commits, and
+  re-checked after, 36 of 36 still reachable. Tips listed in the record,
+  so recovery is `git branch <name> <sha>`. Four locations excluded by
+  path rather than inspection — the main checkout, this session's cwd,
+  the live code, and the Gemini worktree (another agent's authorised
+  work). Beyond those, a worktree was kept if unmerged **or** dirty;
+  three were kept on the dirty test alone and deleting them would have
+  destroyed work. `git branch -d` refused 11 branches that *were* merged
+  into release, because `-d` compares against the repo's current HEAD
+  (`feature/autonomous-research-pipeline`); rather than reach for `-D`,
+  each was proven an ancestor of release individually.
+
+  **EX-114 after consolidation:** the release lineage now contains every
+  migration the two divergent branches have, and three they lack, so
+  production's schema is fully described by the branch that deploys it —
+  not true before this workstream. The risk has **reversed**: those
+  branches are three migrations *behind* production, and alembic will
+  refuse to migrate the live database from either, which is the guard
+  working from the other direction.
+
+  **Debt recorded, each with a measurement and a recommendation.** (1)
+  **`master` is the default branch and 544 commits behind release**,
+  dated 2026-10-12 — the same class of trap as EX-114, which cost a day;
+  recommend fast-forwarding it, but that is the owner's call since it
+  changes what the repo presents as canonical. (2) Two lineages 116/117
+  ahead with 32 divergent app files — decide per lineage whether each
+  lands, and merge release into it first if so. (3) 46 of 119 backlog
+  entries open in a 7,870-line file — split the closed ones into a dated
+  archive. (4) 56 dated one-off scripts with no retirement policy. (5)
+  Four service modules over 1,500 lines — split only along a seam a real
+  change reveals, never speculatively. (6) Redundancy this workstream
+  introduced, now fixed: three scripts had each grown their own copy of
+  `refuse_live`; extracted and re-verified.
+
+  **Tests at close:** `tests/research` 984 passed; `tests/pipeline` +
+  `tests/migrations` 920 passed, 2 skipped, 2 deselected, 1 xfailed. No
+  intermittent failures.
+
+  **Next action:** one authorisation — the EX-116 single-row restoration
+  (and the routine fast-forward to pick up the docs). Everything else in
+  this workstream is complete.
+
 - **CURRENT STATE — 2026-12-04 14:48. EX-115 DEPLOYED AND CORRECTED IN
   PRODUCTION. `as_of_date` is now the public disclosure date throughout:
   all 1,169 current event Facts are dated at their earliest evidenced
