@@ -501,6 +501,82 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 15:20. EX-115's definition is settled and
+  implemented: `as_of_date` is now purely the public disclosure date, and
+  a new `event_date` carries the occurrence. Rehearsed on an isolated
+  copy of current production with 0 failures; production still holds the
+  188 mis-dated Facts and needs one merge plus one authorisation.** This
+  entry supersedes the 13:12 deployment entry below, which stands as the
+  record of what is already live.
+
+  **The owner's definition, 2026-12-04:** *as_of_date is the earliest
+  verifiable public disclosure date of the specific event, irrespective
+  of when it occurred. The actual event occurrence date is preserved
+  separately. Where an earlier public disclosure cannot be verified, use
+  the earliest evidenced public disclosure date.*
+
+  **Implemented** on `feat/event-intelligence-integrity`, tip `3ed0483`
+  (deployed tip is still `df2ebf5`):
+
+  - `extracted_fact.event_date`, nullable, migration `20261204_01`.
+    `as_of_date` keeps its name and becomes purely the point-in-time
+    retrieval cutoff.
+  - `Document.public_disclosure_date` holds the definition in one place:
+    `original_published_date` (the publisher's own first publication —
+    the *verifiable* answer, present on 36% of documents) falling back to
+    `document_date` (97% coverage — weaker evidence, but evidence). Never
+    `created_at`, which records when SPA filed it.
+  - **The recurrence fix is one call site.**
+    `stage_candidates_for_document` passed `document.document_date`,
+    which for a results filing can be the period end rather than the
+    publication — so a Fact could be dated before the market could have
+    known. It now passes the disclosure date, which can only move a
+    Fact's date earlier or leave it alone, never later.
+
+  **Where the occurrence date comes from, and where it deliberately does
+  not.** Only one case supports an inference: a Fact dated *before* its
+  disclosure. An event cannot become public before it happens, so that
+  value is not a disclosure date, and the likeliest thing it is is the
+  occurrence — those 98 migrate to `event_date`. Where the stored date is
+  *later* than disclosure, nothing is inferred: all 90 such Facts cite
+  exactly one document, so there is no earlier-corroborating-document
+  explanation, and spot checks show the value is often neither date (HDFC
+  Bank's MD & CEO appointment: disclosed 2026-10-01, effective 2026-10-27
+  per the prose, stored as 2026-11-05). Inventing occurrence dates from
+  whatever happened to sit in `as_of_date` would manufacture precision
+  this system does not have, and the original stays readable for ever on
+  the superseded row either way.
+
+  **Rehearsal on an isolated copy of current production, 0 failures:**
+  981 already correct, 98 dated before disclosure, 90 after, **0
+  undatable**. Afterwards: **all 1,169 current event Facts dated at their
+  disclosure**, 98 carrying an occurrence date, **0** with an `event_date`
+  at or after their own `as_of_date`, **0 rows deleted**, 188 added, 188
+  predecessors still readable with their original dates, integrity clean,
+  0 FK violations.
+
+  **Tests:** `tests/research` 974, `tests/pipeline` 825, `tests/migrations`
+  97 — 11 new behaviour tests and 5 new migration tests.
+
+  **One latent flaw of my own, found and fixed.** `asserting_quotes`
+  ordered by timestamp then `evidence_id`, so a Fact recorded with its
+  corroboration in one transaction got identical timestamps and the tie
+  broke on a random UUID — meaning every caller that takes the first
+  quote as "the Fact's own words" was relying on an order that happened
+  to hold rather than one that was guaranteed. Role now leads. Caught by
+  a test that passed alone and failed inside the suite.
+
+  **Next action — two steps, both yours to start.** (1) Deploy: the
+  fast-forward of `C:\SPARS-release\backendtest` to `3ed0483`, which the
+  harness permission classifier refuses to me; the pre-deploy gate
+  already reports head `20261204_01`, production stamp `20261203_03`,
+  **deployable: yes**. (2) Authorise the data correction, which re-dates
+  188 Facts and adds 188 rows, deleting nothing. The runbook's shape
+  applies unchanged — quiesce the three writers, fresh verified backup,
+  migrate, dry run, commit, validate, restore writers — and the
+  correction script refuses the live database unless `--production` is
+  passed.
+
 - **CURRENT STATE — 2026-12-04 13:12. DEPLOYED TO PRODUCTION. The
   completion-status gate, the four store operations and the historical
   event remediation are live; production's 73 stored event defects are
