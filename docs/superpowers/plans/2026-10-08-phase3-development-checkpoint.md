@@ -501,6 +501,93 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 late evening. Event intelligence is
+  autonomous: point-in-time research output exists and runs read-only.
+  Financial validation is handed to Codex's engine workspace. No
+  production data written beyond the authorised UNO correction.**
+  Supersedes the previous entry below.
+
+  **Branch** `feat/event-intelligence-integrity`, tip `d9b4ead`.
+  Deployed tip `935da19`. Production stamp `20261204_01`, 2,785 facts,
+  integrity ok.
+
+  **Handover to Codex corrected and delivered.**
+  `docs/FINANCIAL_VALIDATION_HANDOVER_TO_CODEX_2026-12-04.md`, targeting
+  `D:\SPARS-Dev\financial-intelligence-engine` — the actual workspace,
+  not the branch. **Nothing was written into it:** it is owned by
+  `DESKTOP-IQG9F7T\CodexSandboxOffline`, git refuses to operate there as
+  `Home`, and I did not add a `safe.directory` exception to get around
+  that. I read it and left it alone.
+
+  Two things in my earlier coordination note were wrong and are
+  corrected. It proposed extending `xbrl_pdf_reconciliation_service`, but
+  that workspace already contains
+  **`financial_statement_reconciliation_service.py`** — "Deterministic
+  accounting identity checks for evidenced financial Facts" — plus
+  component normalization and query services, filing acquisition, an
+  XBRL HTML proposer and a precision-reconciliation module. The
+  mechanism exists; a second one in release is the parallel validator we
+  were trying to avoid. And it treated XBRL and Screener as peers:
+  **statutory filings are authoritative, Screener is secondary
+  corroboration only**, never a stored value's basis and never a
+  tie-breaker against a filing.
+
+  **The substantive finding handed over: their PAT check is already
+  right and is starved of inputs.** It asserts
+  `PAT = PBT − signed tax + share of associates − NCI` for CONSOLIDATED
+  and returns `NOT_ASSESSABLE` rather than assuming NCI is zero.
+  Measured on production: 38 current `fin.raw.pat` facts, 25
+  CONSOLIDATED, and exactly **1** assessable today. Missing
+  `tax_expense` on **24**, NCI on 11, PBT on 6 — so the binding
+  constraint is `tax_expense`, which corrects an assumption I had made
+  before measuring. UNO Q1 is recorded as already corrected, with the
+  note that 402.85 − 87.34 − 19.68 = 295.83 closes only if
+  `fin.raw.pbt` is the post-associates figure — which decides whether
+  the formula's share-of-associates term double-counts. Their call.
+
+  **Autonomous event research built, and it closes a measured gap.**
+  Across `app/services/`, nothing consumed `event.*` Facts for research
+  output: 1,169 trustworthy Facts, unread.
+  `app/services/event_research_service.py` +
+  `scripts/research/run_event_research_cycle.py` assemble them
+  point-in-time — **965 confirmed developments, 204 forward-looking
+  catalysts, 96 lifecycle stories**, each carrying its asserting quote,
+  0 unsourced. 19 tests; `tests/research` 1,003 passed.
+
+  Catalysts are separated and **retained on purpose**: excluding them
+  from confirmed-event promotion was never meant to hide them, and a
+  catalyst is the most decision-relevant thing a research reader wants.
+  Point-in-time is the design and only became possible today — before
+  EX-115, 98 Facts carried dates preceding their own disclosure and any
+  such filter would have leaked them. Demonstrated live: Refex returns
+  4 developments as of 2025-06-30, 262 as of 2026-06-30, 570 as of
+  2026-12-04. Occurrence is reported beside disclosure but never
+  filtered on, because a future event disclosed before it happens is
+  exactly what a catalyst is.
+
+  **Read-only by construction, not convention:** the runner sets
+  `DATABASE_URL` to `mode=ro&uri=true`, so the connection cannot write
+  whatever a later edit does. That is what makes it schedulable without
+  a production-change decision. Verified against production — 1,169
+  developments across 9 companies, facts and integrity unchanged after
+  the run.
+
+  **The `.bat` is deliberately NOT registered.** A new recurring
+  production job is an owner decision; the `schtasks` command is in
+  `docs/AUTONOMOUS_EVENT_RESEARCH_2026-12-04.md`.
+
+  **`fin.*` is out of scope by construction** in the research service. A
+  second unreconciled financial read path here would be a mistake, and
+  the open PAT-basis work is exactly why.
+
+  **Next action — two, neither on this side.** (1) Codex: the handover's
+  step 1, extracting `tax_expense`/NCI/PBT from statutory filings for
+  the 25 CONSOLIDATED company-periods, which turns 1-of-25 assessable
+  into most-of-25 and activates their existing check. (2) Owner:
+  register the research cycle if wanted, and decide whether to push
+  `master` (fast-forwarded locally to `935da19`; `origin/master` still
+  at `f8da0f4`). Event intelligence needs nothing further.
+
 - **CURRENT STATE — 2026-12-04 16:16. UNO Minda PAT corrected in
   production on the owners' basis. Engineering consolidation CLOSED. The
   wider PAT class is specified for one authoritative mechanism, not
