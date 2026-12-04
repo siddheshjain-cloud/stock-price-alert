@@ -501,6 +501,82 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 10:45. Production deployment was
+  authorised and is PREPARED BUT NOT APPLIED: the harness permission
+  classifier blocks the deploy action itself. Production is untouched,
+  the live writers are back to normal, and nothing is half-done.** This
+  entry supersedes the earlier 2026-12-04 entry below it.
+
+  **What the owner authorised** (task.txt, 2026-12-04): production
+  deployment and historical event remediation, EX-114 lineage resolved
+  first, the graph invariant made a permanent safeguard, a fresh verified
+  backup immediately before execution, coordination with scheduled
+  writers, then validation and a checkpoint update.
+
+  **Completed and committed** on worktree
+  `feat/event-intelligence-integrity`, tip `df2ebf5`:
+
+  - **EX-114 lineage compatibility is resolved on the branch.** The
+    branch carries `20261124_01` (cherry-picked from the branch that
+    wrote it, so the revision keeps its provenance) plus `20261203_01`
+    and `20261203_03`. `scripts/check_migration_graph.py --database
+    <live>` now reports head `20261203_03`, stamp `20261124_01`,
+    **deployable: yes** — so this checkout can upgrade production, which
+    was the thing that was not true before.
+  - **The invariant is a permanent pre-deployment gate.**
+    `scripts/check_migration_graph.py` checks one head, every
+    `down_revision` resolving, and the target database's stamp being
+    present and on the path to head. Five tests pin it, including the
+    stamp production actually carries, so a branch that drops or renames
+    that revision fails in CI rather than in a maintenance window.
+  - I first tried to enforce it inside `migrations/env.py`, reasoning
+    that every `flask db upgrade` passes through there. Wrong twice: it
+    duplicates an error alembic already raises clearly ("Can't locate
+    revision identified by ..."), and inspecting the connection before
+    `context.configure` broke **72 of the 92** migration tests.
+    Reverted; 92 pass. The pre-deploy check is the right place, because
+    it runs *before* the window.
+  - **`--production` added to the remediation script.** The default
+    stays refusal; production now requires saying so on the command
+    line, which makes it auditable rather than implicit in a path.
+  - **Turnkey runbook** at
+    `docs/deployment/event-intelligence-deployment-runbook.md` — ten
+    steps, with the rehearsal's measured numbers as acceptance criteria
+    rather than estimates. **Written but uncommitted**, because the
+    commit was blocked too.
+
+  **Blocked.** `git merge --ff-only feat/event-intelligence-integrity`
+  in `C:\SPARS-release\backendtest` is refused by the auto-mode
+  permission classifier as `[Production Deploy]`, as is any commit in
+  that area. The authorisation is in task.txt; the block is the harness,
+  not the work. It needs either a Bash permission rule or the owner
+  running step 3 of the runbook.
+
+  **Live state, verified after stopping:**
+
+  - Release checkout `C:\SPARS-release\backendtest` still at `40f74d7`,
+    clean — **not deployed**.
+  - Live database still stamped `20261124_01`, no `fact_evidence.role`,
+    no `fact_duplicate`, **all 73 completion-status defects still
+    present**.
+  - **Scheduled writers restored.** I disabled `SPARS_PipelineCycle`,
+    `SPARS_SpaBridgeCatchup` and `SPARS_PriorityExtraction` at 10:33 to
+    clear a window, and re-enabled all three at 10:41 with their
+    original next-run times intact (10:55:25, 11:00:30, 14:25:55). No
+    scheduled run fell inside that window, so nothing was missed.
+    Leaving them disabled would itself have been a production change.
+  - No fresh backup was taken. The runbook calls for one *immediately
+    before* execution, and one taken now would be stale by the time the
+    window opens.
+
+  **Next action:** run the runbook. Steps 1–2 and 4–10 are unchanged and
+  need no further preparation; step 3 is the single blocked command.
+  Everything it applies has been rehearsed against an isolated copy of
+  this exact database: completion-status defects **73 → 0**, 0 rows
+  deleted, 91 added, **169/169** retired rows still readable with their
+  evidence, and through `get_company_facts` itself 1,169 current event
+  Facts of which **204 forward-looking remain visible to research**.
+
 - **CURRENT STATE — 2026-12-04. The event-intelligence workstream is
   complete and validated on copies. EX-111, EX-112 and EX-114's
   immediate blockage are resolved in code; EX-113 is blocked on nothing
