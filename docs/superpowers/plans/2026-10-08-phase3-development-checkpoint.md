@@ -501,6 +501,97 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 16:16. UNO Minda PAT corrected in
+  production on the owners' basis. Engineering consolidation CLOSED. The
+  wider PAT class is specified for one authoritative mechanism, not
+  pursued by hand. Autonomous research is gated on that mechanism, and
+  on nothing else.** Supersedes the previous entry below.
+
+  **Branch** `feat/event-intelligence-integrity`, tip `db45fd4`.
+  Deployed tip `935da19`. Production stamp `20261204_01`, 2,785 facts,
+  integrity ok, 0 FK violations.
+
+  **The correction, applied 16:11 under authorisation.** `fin.raw.pat`
+  Q1 FY2027 CONSOLIDATED superseded 306.72 → **295.83** (owners), and
+  `fin.raw.non_controlling_interest_pat` **19.68** recorded. New
+  Evidence rows quote the statutory lines correctly; the old citation
+  asserted the wrong reading, so reusing it would have carried the error
+  forward, and the superseded row keeps it.
+
+  Verified through `FinancialDiagnosticsService` itself rather than by
+  reading rows: `_owners_pat` → **295.83**, `_total_pat` → **315.51**,
+  derived from both facts and matching the statement exactly. 0 rows
+  deleted, 2 added, nothing written to
+  `fin.raw.pat_attributable_to_owners`. Backup
+  `instance/trading_app.db.scheduled-backup-20261204_104059.db`
+  (sha256 `cd506eec…`), verified identical to live immediately before
+  the write. Writers quiesced 16:10–16:12, no scheduled run inside the
+  window; a confirmation cycle at 16:15 returned `SUCCESS` with 0 log
+  errors.
+
+  **The wider 38-Fact class: specified, not built.**
+  `docs/FINANCIAL_VALIDATION_COORDINATION_2026-12-04.md`. The check
+  belongs in `xbrl_pdf_reconciliation_service`, which already describes
+  itself as "a second opinion, not a new source of truth" and is
+  read-only with no write path. It must **not** go in
+  `financial_diagnostics_service.py`: that module *defines* the
+  convention and should keep doing so, but Codex's
+  `feature/phase35b-financial-normalization` adds **1,020 lines** to it,
+  and two people editing one decision from opposite directions is how
+  conventions drift.
+
+  Two source adapters, because neither covers the corpus: **XBRL** from
+  release reconciles **6 of 38** — XBRL here is quarterly while most PAT
+  facts are annual — and **Codex's Screener workbooks**
+  (`screener_excel_import_service.py`, `ex034_screener_reconciliation.py`)
+  cover the rest. Both are independently reported and fail differently,
+  which is the point of having both. **No manual company-by-company
+  extraction is proposed**; both sources are already ingested.
+
+  **Landing order is not optional.** Codex's branch is 87 behind release
+  and lacks `20261203_01`, `20261203_03`, `20261204_01` while production
+  is stamped `20261204_01` — alembic will refuse to migrate production
+  from it. Release merges into that branch first
+  (`scripts/check_migration_graph.py --database <live>` is the
+  one-second check), then the extension lands once, then it runs
+  corpus-wide. **EX-046** is reassigned to the same mechanism so its
+  Refex correction and the standing check arrive together.
+
+  **Engineering consolidation CLOSED.** Branches 52 → 15, worktrees
+  29 → 14, no commit lost and verified so. `master` fast-forwarded to
+  `935da19` after ancestry verification, local only — `origin/master`
+  stays at `f8da0f4`, since publishing is an owner-visible act. Backlog
+  split 61 canonical / 58 archived, reconciled exactly. Script
+  retirement policy in `scripts/README.md`, applied once. Of the six
+  debt items, four are closed; item 2 (the divergent lineages) is now
+  the coordination note's landing order and belongs to Codex; item 5
+  (large modules) stands as a principle — split only along a seam a real
+  change reveals, never speculatively.
+
+  **All protected workspaces verified intact:** Gemini
+  (`feat/nifty500-daily-expansion-prep` @ `b94a61e`, clean) and Codex
+  (`feature/phase35b-financial-normalization` @ `fcbba6d`, 1
+  uncommitted) on their original branches with work preserved.
+
+  **Autonomous research — what is and is not ready.** The ingestion
+  pipeline already runs unattended and has all day: the 15:55 and 16:15
+  cycles both returned `SUCCESS` with no involvement. Event intelligence
+  is now trustworthy on its own terms — every current event Fact is
+  dated at its disclosure, completion status is gated at promotion, and
+  duplicates and lifecycle are representable.
+
+  What is **not** ready is research built on **financial** facts, and
+  the reason is narrow and known: `PAT = owners + NCI` is unfalsifiable
+  corpus-wide (0 of 38), so `pat_margin_pct`, `roe_pct` and the ROCE
+  inputs rest on whichever basis each Fact happens to carry. That is one
+  mechanism away, and the mechanism is specified.
+
+  **Next action:** the coordination note's step 1 — merge release into
+  `feature/phase35b-financial-normalization`. That is Codex's branch and
+  Codex's merge; this session has deliberately not touched it. Once the
+  reconciliation extension lands and runs, PAT-derived research becomes
+  safe to automate, and nothing else currently blocks the transition.
+
 - **CURRENT STATE — 2026-12-04 evening. The EX-116 production correction
   is WITHDRAWN, not deferred: verifying it against the statutory
   statement proved the proposed figures wrong. Consolidation finished,
