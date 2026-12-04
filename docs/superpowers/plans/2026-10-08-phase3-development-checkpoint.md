@@ -501,6 +501,109 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 evening. The EX-116 production correction
+  is WITHDRAWN, not deferred: verifying it against the statutory
+  statement proved the proposed figures wrong. Consolidation finished,
+  master fast-forwarded, backlog archived, script retirement policy
+  established. One new data-integrity finding blocks the autonomous
+  research transition.** Supersedes the previous entry below.
+
+  **Branch:** `feat/event-intelligence-integrity`, tip `3d67bae`.
+  Deployed tip `935da19` unchanged. **No production data was written.**
+
+  **The verification, and why it mattered.** From
+  `UNOMINDA_RESULTS_Q1_FY2027` page 7 (consolidated, quarter ended
+  30-06-2026), with all three statutory identities holding exactly:
+
+  | | ₹ cr |
+  |---|---:|
+  | total PAT (profit for the period) | **315.51** |
+  | attributable to owners | **295.83** |
+  | non-controlling interests | **19.68** |
+  | owners + NCI | 315.51 ✓ |
+  | other comprehensive income, net | (8.79) |
+  | total comprehensive income | **306.72** = 315.51 − 8.79 ✓ |
+
+  The owner's ₹315.51 cr is confirmed as total PAT. **The stored
+  `fin.raw.pat` = 306.72 is Total Comprehensive Income**, and its own
+  citation is misaligned by two rows — it claims "line 12 … Owners =
+  306.72; NCI = 8.79", but those are line 11 (TCI) and line 10 (OCI).
+
+  **My proposed repair was wrong twice**, and both reasons matter.
+  First, it would have restored the concall's rounded **296** rather than
+  the statutory 295.83. Second, and worse, the convention is explicit in
+  `financial_diagnostics_service.py` (lines 56-85): **`fin.raw.pat` *is*
+  the owners' figure**, NCI lives in
+  `fin.raw.non_controlling_interest_pat`, and `_total_pat` reconstructs
+  owners + NCI. Under that convention
+  `fin.raw.pat_attributable_to_owners` is redundant — which is precisely
+  why it holds **zero** current facts corpus-wide. The "emptied series" I
+  read as EX-042 harm was the store *converging on the convention*; the
+  anomaly was creating that type at all. Restoring it would have
+  reintroduced a convention-violating type with a less precise number and
+  left the real error untouched.
+  `restore_emptied_fact_series_ex116.py` must **not** be run.
+
+  **The convention-aligned correction, awaiting separate authorisation:**
+  supersede `fin.raw.pat` Q1 FY2027 CONSOLIDATED to **295.83** (same
+  series, permitted) and record `fin.raw.non_controlling_interest_pat`
+  **19.68** (absent for this quarter, though FY2025, FY2026 and FY2027Q2
+  all have it). Total PAT then reconstructs exactly.
+
+  **New finding, wider than EX-116 and the real blocker to autonomous
+  research.** The identity PAT = owners + NCI is **not testable anywhere
+  in the store**: 0 of 38 current `fin.raw.pat` facts have both
+  components recorded. UNO's FY2026 `fin.raw.pat` = 1197.00 is the
+  statutory *owners'* figure (1,197.13) — correct per convention, but
+  rounded. **EX-046** recorded this same basis-confusion class for Refex
+  on 2026-11-14 and is still open; the UNO Q1 TCI misalignment is a new
+  and worse instance. Everything derived from PAT —
+  `fin.norm.pat_margin_pct`, `roe_pct`, the ROCE inputs — inherits it.
+
+  **Unchanged by the verification:** the other four EX-116 links are
+  still not defects, and both code changes stand —
+  `fact_series_identity` stripping a trailing `_v<N>`, and the decision
+  that `record_fact` must not forbid crossing a period.
+
+  **Consolidation finished.** `master` fast-forwarded to
+  `release/market-data-service` `935da19` after verifying it is a strict
+  ancestor (0 commits of its own, 544 behind). **Local only — not
+  pushed**, since publishing is an owner-visible act; `origin/master`
+  stays at `f8da0f4`. Debt item 1 closed.
+
+  **Backlog archived.** 58 closed entries moved verbatim to
+  `docs/SPARS_EXCEPTION_BACKLOG_ARCHIVE.md`, 61 kept canonical;
+  reconciled exactly, 61 + 58 = 119, nothing lost or duplicated.
+  Canonical file 7,880 to 4,413 lines. Nine entries using pre-2026-12
+  vocabulary (BLOCKED / ACCEPTED / DECISION / NOT-AN-ENTRY) were left in
+  place rather than archived on a guess, and are listed for review.
+  Debt item 3 closed.
+
+  **Script retirement policy** in `scripts/README.md`: criteria, the
+  `scripts/archive/<YYYY>-Q<n>/` layout, and the trap that moving an
+  allowlisted script breaks the query guard unless its allowlist path
+  moves with it. Applied to the one 2026-11-08 one-off with zero
+  references; three siblings stay because each is cited by a document,
+  and breaking a provenance link to tidy a directory is a bad trade.
+  Debt item 4 closed.
+
+  **All protected workspaces verified intact on their original branches
+  with uncommitted work preserved:** Gemini/Antigravity
+  (`feat/nifty500-daily-expansion-prep`), Codex normalization
+  (`feature/phase35b-financial-normalization`, 1 uncommitted), the main
+  checkout (58 uncommitted), and this session's worktree.
+
+  **Next action — the autonomous research transition is blocked on data,
+  not code.** The pipeline already runs unattended (15:25 cycle,
+  `SUCCESS`, unaided). What is not yet safe to automate on top of is
+  PAT-derived research, because of the finding above. The bounded first
+  step: verify all 38 current `fin.raw.pat` facts against their statutory
+  sources, record the matching NCI alongside each, then make
+  `PAT = owners + NCI` a standing check — the same shape as the
+  migration-graph gate. That turns an untestable convention into an
+  enforced one, and it is the prerequisite for trusting autonomous
+  research output rather than a nice-to-have.
+
 - **CURRENT STATE — 2026-12-04 late. Workstream closed. EX-109 closed,
   EX-116 adjudicated (one production write pending), branches
   consolidated 52 to 15, and the remaining debt measured and recorded.**
