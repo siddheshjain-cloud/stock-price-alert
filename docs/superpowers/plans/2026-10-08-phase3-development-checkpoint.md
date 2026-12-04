@@ -501,6 +501,73 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-04 16:40. EX-115 resolved in code after the
+  owner corrected two unwarranted assumptions in my first attempt.
+  Re-rehearsed clean on a fresh copy of current production; production
+  still holds the 188 mis-dated Facts and needs one merge plus one
+  authorisation.** Supersedes the 15:20 entry below.
+
+  **Correction 1 — no occurrence date is ever inferred.** My version
+  migrated a stored `as_of_date` into `event_date` wherever it preceded
+  disclosure, on the reasoning that an event cannot become public before
+  it happens. Wrong twice: the value being corrected is *erroneous by
+  definition* — it is what the script exists to fix — so inferring from
+  it launders a defect into a column whose whole purpose is to be
+  trustworthy; and the premise is false, because **a future event is
+  routinely disclosed before it occurs** (a commissioning announced in
+  November for January). `event_date` is now written only from source
+  evidence, existing values carried forward untouched, and the rehearsal
+  writes **0**.
+
+  The same error was also in my validation, which asserted
+  `event_date < as_of_date` was "impossible" — that would have failed on
+  every legitimate forward-looking event. Removed; two tests now pin
+  both orderings as valid, and the model states that no ordering between
+  the columns may be assumed or enforced.
+
+  **Correction 2 — the `document_date` fallback is checked, not
+  assumed.** I had written in the code that it "can be the period end
+  rather than the publication" and then used it anyway. Measured three
+  ways instead: on all **1,081** documents carrying both dates,
+  `document_date` equals `original_published_date` **exactly** (100%,
+  every type, including 160 quarterly results); quarter-end dating runs
+  at **1.2%** of 2,897 against ~1.1% for a uniform calendar, so no
+  period-end clustering; and **0 of 144** period-reporting documents are
+  dated before the period they report on.
+
+  The third is an invariant, so it is enforced rather than trusted: a
+  quarterly result, annual report or concall dated before its own period
+  end cannot be a publication, so the fallback is refused and the
+  document reports itself undatable — a Fact that does not get re-dated
+  rather than one dated too early. It rejects **0** rows today, so it
+  guards future ingestion rather than changing current data, and it
+  deliberately does not apply to Reg-30 event filings, where
+  `reporting_period` is the filing's quarter rather than a scope it
+  covers (4 of 18 are legitimately mid-quarter). My first attempt used a
+  hand-written parser that could not match the real `FY2027Q1` format
+  and produced 23 false positives; it now uses the existing, tested
+  `FiscalPeriod.parse().resolve()`.
+
+  **Re-rehearsed from a fresh copy of current production, 0 failures:**
+  981 already correct, 98 dated before disclosure, 90 after, **0
+  undatable**. After: **all 1,169 current event Facts dated at their
+  disclosure**, **0 occurrence dates written**, 0 rows deleted, 188
+  added, integrity clean, 0 FK violations.
+
+  **Tests:** `tests/research` + `tests/documents` 1,397 passed;
+  `tests/migrations` + `tests/pipeline` 921 passed, with the one EX-109
+  live-Groq intermittent in a file this work does not touch.
+
+  **Branch** `feat/event-intelligence-integrity`, tip `935da19`; deployed
+  tip is still `df2ebf5`. Pre-deploy gate: head `20261204_01`, production
+  stamp `20261203_03`, **deployable: yes**.
+
+  **Next action — unchanged, two steps.** (1) The fast-forward of
+  `C:\SPARS-release\backendtest` to `935da19`, which the harness
+  permission classifier refuses to me. (2) Authorise the data
+  correction: re-dates 188 Facts, adds 188 rows, writes no occurrence
+  dates, deletes nothing.
+
 - **CURRENT STATE — 2026-12-04 15:20. EX-115's definition is settled and
   implemented: `as_of_date` is now purely the public disclosure date, and
   a new `event_date` carries the occurrence. Rehearsed on an isolated
