@@ -501,6 +501,87 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **CURRENT STATE — 2026-12-06. `master` is published. There is now an
+  authoritative integration baseline at
+  `D:\SPARS-Dev\authoritative-development-baseline` that already contains
+  this branch's research work; read it before building anything here.
+  Period identity is resolved there, and the one gap it had not reached
+  is fixed on this branch.** Supersedes the previous entry below.
+
+  **Where the work actually lives now.** The authoritative baseline is on
+  `integration/authoritative-development-baseline`, HEAD `e44de21`
+  (2026-12-05), with live work-in-progress in its tree (as-of
+  propagation into `get_company_facts`, disclosure interpretation,
+  thesis updates). `935da19`, `d9b4ead` and `a203928` are all ancestors
+  of its HEAD — the deployed release, the autonomous event research and
+  the on-demand company research with its financial contract are merged.
+  **This worktree's branch is behind that baseline, not ahead of it.**
+  Only one commit here is not in it: `a1dc309`, below.
+
+  **Branch** `feat/event-intelligence-integrity`, tip `a1dc309`.
+  `origin/master` **935da19** — the approved fast-forward push landed
+  (`f8da0f4..935da19`, no force). Production stamp `20261204_01`, 2,785
+  facts, 2,990 documents, integrity ok. **Nothing has been written to
+  production since the authorised UNO correction on 2026-12-04.**
+
+  **Period identity: resolved in the baseline, better than the version
+  built here.** Commit `eee480c` (2026-12-02, "Date and period identity:
+  availability time, and fiscal not spelling") keys staging identity on
+  the `FiscalPeriod` parsed by `fiscal_period_tolerant.parse_tolerant`,
+  bucketing `Q2 FY2027` and `FY2027Q2` together, with an unparseable
+  label falling back to its own exact text so two unreadable labels
+  never collapse into one period; `1fb8761` put the same equivalence in
+  `_current_fact`, and it is also in `candidate_promotion_service` and
+  `xbrl_pdf_reconciliation_service`. Their lookup matches **both**
+  spellings, which is strictly more complete than the `{raw, canonical}`
+  version attempted here. Evidence: 22 of 25 blocking conflicts in the
+  2026-12-02 Choice rehearsal were one quarter spelled two ways. None of
+  it is on the deployed `935da19` lineage, which is why it was
+  re-derived here independently — **check the baseline first.**
+
+  **`a1dc309` is the one gap it had not reached.**
+  `Document._document_date_can_be_a_publication_date` read
+  `reporting_period` with the strict grammar, so a `Q1 FY2027` label fell
+  into the "unreadable, accept the date" branch and EX-115's period-end
+  invariant silently did not run — 11 period-reporting documents on the
+  live store. It now reads with `parse_tolerant`. Measured: **0** of the
+  11 violates the invariant, so no stored date changes; what changes is
+  that the check runs. The baseline's own `document.py` still has the
+  strict parser, so this commit is the delta it needs.
+
+  **A write-side canonicalization rule was built here and deliberately
+  discarded** (`period_label.py`, enforcement at
+  `DocumentValidationService` and `record_fact`, 62 tests, the rule doc,
+  and a 103-row document-label backfill). Two reasons: read-time
+  identity already removes what a variant costs, and
+  `financial_statement_pdf_proposer` writes balance-sheet instants as
+  `AS_OF_<date>` periods, which `require_canonical_period_label` would
+  have rejected at `record_fact`, blocking every balance-sheet fact the
+  financial engine produces. **Normalizing at read time is the chosen
+  design.** The discarded diff is kept only in this session's scratchpad,
+  not in the repo. **The 103-row backfill authorisation request is
+  WITHDRAWN** — it would buy uniformity, not correctness.
+
+  **Next actions — none require production access.** (1) `a1dc309` needs
+  to reach the authoritative lineage; that is an integration decision for
+  the owner, and nothing was written into the baseline's tree from here.
+  (2) The EX-117 residual: `financial_narration_service` still compares
+  the raw label, five raw-SQL `period = :p` predicates remain in
+  `extraction_pipeline_service` and `financial_trends.py`, and
+  `parse_tolerant` does not read `FY26`, `H1 FY2027`, `TTM FY2026`,
+  `FY2025-26`, spans or `FY27E` — widening belongs in
+  `fiscal_period_tolerant` beside `AS_OF_`, never in a parallel module.
+  None can create a second current Fact; every identity lookup that
+  could is equivalence-aware. (3) Codex: the handover's step 1, extracting
+  `tax_expense`/NCI/PBT from statutory filings for the 25 CONSOLIDATED
+  company-periods, which turns 1-of-25 assessable into most-of-25.
+  (4) The research scheduler stays **unregistered** — the owner deferred
+  it; the `schtasks` command is in
+  `docs/AUTONOMOUS_EVENT_RESEARCH_2026-12-04.md`.
+
+  **Suite:** 2,965 passed, 2 skipped, 1 xfailed, whole suite, 2026-12-06.
+  Static guards clean.
+
 - **CURRENT STATE — 2026-12-04 late evening. Event intelligence is
   autonomous: point-in-time research output exists and runs read-only.
   Financial validation is handed to Codex's engine workspace. No
