@@ -1,5 +1,7 @@
 # Phase 3 Development Checkpoint
 
+**December 7, 2026 · GP Eco shadow research checkpoint.** The production read-only reader is installed at `C:\SPARS-release\research-reader\1c1e5a08e6cc`. The new versioned thesis writer and runtime research skill run only against isolated copies. The frozen Groq 20B replay acquired four GP Eco exchange filings and created four system-draft hypothesis revisions. Its material coverage was three complete items out of eight on the three untouched filings; it misinterpreted an open-market purchase. The 120B replay created two revisions. This is a functioning shadow path with failed investment-research acceptance. No Luna API entitlement has been established for the application. The 136 reviewed standalone financial candidates are still staged; the consolidated PDF and integrated filing require distinct source and unit treatment. See `D:\SPARS-Dev\recovery\autonomous_research_20261206` for the verified source bundle, immutable trial databases, evaluation labels, cost records, direct financial reconciliation and reader outputs. The existing 72-hour operations monitor is separate and remains active.
+
 **Live, update-in-place record of Phase 3 engineering progress.** Read this
 first when resuming Phase 3 work in a new session. Update it in place at
 each shutdown checkpoint rather than creating a new dated file -- the
@@ -500,6 +502,95 @@ without the user repeating instructions. `CLAUDE.md` step 2 now points
 every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
+
+- **WORKSTREAM CLOSED — 2026-12-07, owner-authorised. The event
+  intelligence / autonomous research workstream is finished and its
+  local branch and worktree are retired. All future assignments
+  originate from the authoritative development baseline, not from these
+  local worktrees.** Supersedes every entry below.
+
+  **Retired branch, final state recorded before deletion**
+  - Branch: `feat/event-intelligence-integrity`, final HEAD **`a1dc309`**
+    ("fix(periods): read a document's period label with the tolerant
+    parser").
+  - Archival tag kept so the commit stays reachable without a branch:
+    **`retired/feat-event-intelligence-integrity`** → `a1dc309`.
+  - Worktree location (removed): `C:\Users\Home\AppData\Local\Temp\
+    claude\C--GitHub-backendtest--spars-operations\82cbf33d-0eb3-4189-
+    a4e3-7942ab790b9e\scratchpad\wt-evgate`.
+  - No remote branch existed (`git ls-remote origin` empty), so nothing
+    was deleted remotely. Shared stash: 0 entries.
+
+  **Integration evidence — every material change is in the baseline**
+  (`D:\SPARS-Dev\authoritative-development-baseline`, branch
+  `integration/authoritative-development-baseline`, HEAD **`41069c1`**).
+  Verified by fetching that branch into `C:\GitHub\backendtest` and
+  diffing locally; the baseline itself was not modified.
+  - `935da19` (deployed release) — ancestor of baseline HEAD: **YES**.
+  - `a203928` (on-demand company research, report assembly, financial
+    integration contract) — ancestor of baseline HEAD: **YES**.
+  - `a1dc309` (the tolerant-parser fix) — not an ancestor **by design**:
+    cherry-picked as **`41069c1`**. Verified by content instead:
+    `app/models/document.py` **byte-identical**,
+    `docs/SPARS_EXCEPTION_BACKLOG.md` (EX-117) **byte-identical**.
+  - The only remaining differences are ones where **the baseline is
+    ahead**, not behind: it carries the corrected docstring date
+    (2026-12-06, mine said 2026-12-04), an added
+    `financial_intelligence.reset_provider()` and a new
+    `test_report_cli_enables_the_application_financial_provider`
+    asserting `create_app(register_research=True)` — i.e. **they have
+    registered a real provider through the financial contract**, which is
+    the contract working as designed — plus five research routes this
+    branch never had (`/financials`, `/valuation-view`,
+    `/investment-case`, `/investment-case/history`, `/alerts`). The one
+    thing unique to the retired branch was a 4-line comment on a route
+    snapshot entry the baseline already holds from `ec4ad01`.
+
+  **Nothing unique required preservation.** Worktree had 0 uncommitted
+  and 0 untracked files; `instance/` was empty; the only ignored content
+  was `__pycache__` and 6 regenerable report artefacts under
+  `logs/research/` (reproducible via
+  `scripts/research/company_research_report.py --as-of 2026-12-04`, and
+  their headline figures are recorded in
+  `docs/COMPANY_RESEARCH_INTERFACE_2026-12-04.md`). The discarded
+  write-side period-canonicalization work was deliberate — see EX-117 for
+  why (read-time identity already resolves it; the rule would have
+  rejected the `AS_OF_<date>` balance-sheet periods the financial engine
+  writes) — and exists nowhere in the repository by design.
+
+  **Explicitly left alone, per the closure authorisation:** the research
+  scheduler remains **unregistered**; all EX-117 residual work is
+  **deferred** (`financial_narration_service`'s raw label compare, five
+  raw-SQL `period = :p` predicates, and widening `parse_tolerant` to
+  `FY26` / `H1 FY2027` / `TTM FY2026` / `FY2025-26` / spans / `FY27E`
+  beside `AS_OF_`); and no change was made to the authoritative baseline,
+  the production database, deployment configuration or the scheduler.
+
+  **Production, unchanged throughout:** stamp `20261204_01`, 2,785 facts,
+  2,990 documents. `origin/master` = `935da19`. Last production write was
+  the authorised UNO Minda correction on 2026-12-04.
+
+  **Where work continues — not here.** The baseline is a superset of this
+  repository's feature worktrees and carries work that is *not* on the
+  deployed `release/market-data-service` lineage: period identity was
+  solved there in `eee480c` on 2026-12-02, which a local session
+  re-derived on 2026-12-04 because it had not looked. Read
+  `D:\SPARS-Dev\authoritative-development-baseline\docs\DEVELOPMENT_BASELINE.md`
+  and `git log -S` the thing you are about to build before building it.
+  Another session is frequently live in that checkout (20+ uncommitted
+  files is normal there); never assume a dirty tree there is yours, and
+  leave its `DEVELOPMENT_BASELINE.md` to its owner.
+
+  **Open, and none of it on this side:** (1) the baseline's own notes say
+  its financial-intelligence production deployment awaits owner
+  authorisation; (2) Codex's handover step 1 — extracting
+  `tax_expense`/NCI/PBT from statutory filings for the 25 CONSOLIDATED
+  company-periods, which turns 1-of-25 assessable into most-of-25;
+  (3) `tests/research/test_thesis_update.py::test_secondary_transaction_
+  cannot_be_interpreted_as_an_equity_issue` fails in-suite but passes
+  standalone in that checkout — it takes no fixtures, opens no database
+  and loads its cases from JSON at import, so it is unrelated to the
+  tolerant-parser fix and belongs to the session doing that WIP.
 
 - **CURRENT STATE — 2026-12-06. `master` is published. There is now an
   authoritative integration baseline at
