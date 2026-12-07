@@ -503,6 +503,87 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **PRODUCTION INCIDENT, RESOLVED — 2026-12-07. The extraction pipeline
+  was stalled for 12 hours by a zombie `cmd.exe` wrapper, not by code.
+  Fixed by ending the stuck task instance; verified by the scheduler's
+  own next trigger. No configuration, code or deployment change.**
+
+  **Root cause chain, each step evidenced.**
+  1. The `2026-12-06 17:25:03Z` cycle received a **Ctrl+C two seconds
+     after starting** — `pipeline_cycle.log`'s last write is
+     `17:25:05Z`, a traceback inside `run_pipeline_cycle` ending in
+     `KeyboardInterrupt`.
+  2. Its Python worker died; its **`cmd.exe /c run_pipeline_cycle.bat`
+     wrapper (PID 17656) stayed alive 12 hours**.
+  3. `SPARS_PipelineCycle` is `MultipleInstances: IgnoreNew`, so every
+     30-minute trigger afterwards was **refused with `0x800710E0`** — no
+     `.bat` run, no log line, no cycle row. Task Scheduler's
+     operational log shows the 22:55:00 launch (events 107/100/200) and
+     **no completion event**.
+  4. `ExecutionTimeLimit: PT72H` meant it would have self-cleared only
+     on **2026-12-09 22:55**.
+  5. The health check's stuck-`RUNNING` predicate behaved **correctly**:
+     at the 02:30Z run the row's age was 9.1h, below its 12h threshold.
+     Not a predicate gap — three hours short.
+
+  **Fix applied:** `Stop-ScheduledTask SPARS_PipelineCycle`. State
+  `Running` → `Ready`, PID 17656 gone, no wrappers left.
+
+  **Verified by the real scheduler, not a forced run.** The 11:55:25
+  trigger fired on its own: cycle `d64bb5f6` created `06:25:03Z`,
+  **SUCCESS** at `06:25:34Z`, scanned 1 / extracted 1 — the one document
+  that had been waiting (`LALITHA_REG30_06_12_2026_027708FA`, stored
+  `03:56Z`), extraction run `175e651a`. Task now `Ready`,
+  `LastTaskResult 0x0`, next run 12:25:55, 0 missed runs. Health check
+  re-run read-only: **OK, all configured checks passed, exit 0**.
+
+  **Severity, calibrated:** one document delayed ~7 hours. 50 of the 51
+  post-deployment cycles had zero eligible work, so the stall cost
+  almost no throughput — but it was a real 12-hour availability loss
+  that would have run to 72 hours.
+
+  **The recurring cause is environmental and NOT fixed.**
+  `SPARS_SpaBridgeCatchup`'s last result is **`0xC000013A`
+  (`STATUS_CONTROL_C_EXIT`)**, today at 11:00:30 — its log stops at the
+  run header. Same signature as the pipeline kill. All three jobs
+  (`PipelineCycle`, `SpaBridgeCatchup`, `PriorityExtraction`) run
+  **`LogonType: Interactive`, `Hidden: False`, as `Home`** — real
+  consoles in the interactive session, which is exactly what exposes
+  them to console Ctrl+C. The sender was not identified: no shutdown or
+  logoff appears in the System log for either window. **It must be
+  recorded that agent sessions execute commands in that same
+  interactive session, including background processes that are killed,
+  and today's bridge kill falls inside such a window.** Correlation,
+  not proof.
+
+  **Safeguards proposed, none applied (all are scheduler-config
+  changes needing owner authorisation):**
+  1. Make the three jobs `Hidden` and run them whether the user is
+     logged on or not (S4U), so they hold no interactive console and
+     cannot receive a console Ctrl+C. This addresses the cause, not the
+     symptom.
+  2. Shorten `ExecutionTimeLimit` from `PT72H` to ~`PT1H`
+     (cycle durations: median 141s, p90 521s, longest 2,983s), so a
+     zombie self-terminates within the hour.
+  3. Or set `MultipleInstances` to `StopExisting`, which self-heals at
+     the next 30-minute trigger.
+  4. Tighten the pipeline staleness threshold for this job: 12h is 24
+     missed cycles at a 30-minute cadence; ~2h would have alerted at
+     19:25Z instead of never.
+  5. Add a health predicate for **any** orphaned `RUNNING` row, not only
+     the latest.
+
+  **Two orphaned `RUNNING` rows remain, pending an owner decision.**
+  `d2ce4cb0` (this incident, `2026-12-06 17:25:03Z`) and **`1b27726d`
+  (`2026-11-25 10:25:03Z`)** — the older one went unnoticed for 12 days
+  precisely because the predicate inspects only the latest row. Neither
+  blocks anything: the latest row is now `SUCCESS` and health is clean.
+  Finalizing `d2ce4cb0` to `FAILED` with an explanatory `error_summary`
+  was attempted and **blocked by the permission classifier as a
+  production write**; it was not retried or worked around. A verified
+  backup was taken first and is retained:
+  `instance/trading_app.db.scheduled-backup-20261207_060228.db`.
+
 - **WORKSTREAM CLOSED — 2026-12-07, owner-authorised. The event
   intelligence / autonomous research workstream is finished and its
   local branch and worktree are retired. All future assignments
