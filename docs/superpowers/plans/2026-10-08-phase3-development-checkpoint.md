@@ -503,6 +503,70 @@ every new session here before it touches code. Git/worktree state and
 test evidence are authoritative over this note if they ever disagree
 — reconcile before acting, don't just trust the prose below.
 
+- **SAFEGUARDS PARTLY APPLIED IN PRODUCTION — 2026-12-07, owner-executed.
+  Four of five are live; the fifth (S4U) is still outstanding. Applying
+  them cost one skipped bridge run.** Extends the incident entry below.
+
+  **Applied and verified (all three jobs: PipelineCycle, SpaBridgeCatchup,
+  PriorityExtraction)**, read back through COM:
+  `Hidden=True`, `ExecutionTimeLimit=PT1H`, `MultipleInstancesPolicy=StopExisting`.
+  Together these bound the outage mechanism: a dead worker's `cmd.exe`
+  wrapper is now terminated at the next 30-minute trigger instead of
+  refusing every trigger for up to 72 hours.
+
+  **Verified working:** the first pipeline cycle under the new settings
+  (14:55:25) completed **SUCCESS** in 6m24s — inside both `PT1H` and the
+  30-minute cadence. `LastTaskResult 0x0`, 0 missed runs.
+
+  **The cost, recorded honestly: `SPARS_SpaBridgeCatchup` missed its
+  15:00:30 occurrence.** `NumberOfMissedRuns` went 0 -> 1 and its next
+  run moved to 17:00:30; the operational log shows only my two
+  task-update events at 14:45:48 and **no launch attempt or failure** at
+  15:00:30. Re-registering a task recalculates its triggers, and the
+  imminent occurrence was dropped. The pipeline (30-minute cadence) and
+  priority extraction were unaffected. No recovery action was taken: the
+  bridge is a catch-up job by design and its 17:00 run subsumes the
+  missed window.
+  **Operational lesson for the remaining step:** each
+  `RegisterTaskDefinition` recalculates triggers, and the step separation
+  the owner asked for means two registrations per task, so two chances to
+  drop an imminent occurrence. Apply the remaining step shortly *after* a
+  job's successful run, not just before its next trigger.
+
+  **Still outstanding — the only safeguard that removes the cause.**
+  `LogonType` is still `InteractiveToken` on all three, so each job still
+  holds a real console in the interactive session that a Ctrl+C can
+  reach. Run elevated:
+  `D:\SPARS-Dev\recovery\scheduler_safeguards_20261207\apply_principal_s4u.ps1`
+
+  **Two defects of mine on the way here, both fixed and recorded:**
+  (1) v1 set `MultipleInstances = 3` through the PowerShell module, whose
+  generated enum omits `StopExisting`, so the assignment threw and took
+  the whole per-task block with it. (2) v2 moved to COM but used
+  `TASK_LOGON_S4U = 5`; it is **2** (5 is `SERVICE_ACCOUNT`), and setting
+  5 against a user SID makes the serialiser silently drop `<LogonType>`,
+  so registration failed at the end of the document — the cryptic
+  `(50,4):Task:`. Also learned: `TASK_VALIDATE_ONLY` *accepted* that
+  invalid definition, so syntax validation is weaker than registration,
+  and `Get-ScheduledTask` renders `MultipleInstances=3` as an empty
+  string — verification must read through COM or the XML.
+  (3) The S4U helper's `SeBatchLogonRight` check compared the policy
+  (which lists **groups**: Administrators, Backup Operators, Performance
+  Log Users) against the *user* SID, so it always concluded "not held"
+  and — worse — hard-stopped before attempting. Now compares the whole
+  token and carries `-IgnoreRightCheck`, so a faulty diagnostic can never
+  block the action again.
+
+  **Artifacts, all in `D:\SPARS-Dev\recovery\scheduler_safeguards_20261207\`:**
+  three exported task XMLs (rollback, hashes verified unchanged),
+  `apply_scheduler_safeguards_v3.ps1` (Settings/InstancePolicy/Principal
+  as independent steps, COM verification, per-task rollback),
+  `apply_principal_s4u.ps1` (the remaining step, self-diagnosing, writes a
+  transcript), `check_pipeline_health.patch` + 
+  `test_pipeline_health_safeguards.py` (safeguards 4-5, 10 tests passing,
+  applies cleanly to the baseline, **not yet deployed**), and v1/v2
+  retained but renamed `_FAILED_do_not_run` / `_SUPERSEDED_wrong_logon_constant`.
+
 - **PRODUCTION INCIDENT, RESOLVED — 2026-12-07. The extraction pipeline
   was stalled for 12 hours by a zombie `cmd.exe` wrapper, not by code.
   Fixed by ending the stuck task instance; verified by the scheduler's
