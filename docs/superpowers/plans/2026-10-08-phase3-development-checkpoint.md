@@ -494,6 +494,68 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
+### CURRENT STATE - 2026-12-08, end of session (supersedes every entry below)
+
+**Branch/commit.** Authoritative baseline `D:\SPARS-Dev\authoritative-development-baseline`
+on `integration/authoritative-development-baseline` at **62f9bb5**. Nine commits
+today, in order: `398b562` orphan-row detection, `14948fa` backup check measures
+the database not its WAL sidecar, `d46521a` market-data tests isolated from the
+live quarantine, `7f9a2db` weekly ops report, `767d9dc` presentation period
+inference, `bc4c7e8` deck denomination fix, `b969e6c` event_date at promotion,
+`e1edb60` EX-118, `62f9bb5` taxonomy split. Codex's 24 uncommitted paths in that
+shared worktree are untouched - verified after every commit.
+
+**Deployed to `C:\SPARS-release\backendtest`** (byte-identical, rollback copies in
+`D:\SPARS-Dev\recovery\release_deploy_20261208\`): `reporting_period_inference.py`,
+`extraction_pipeline_service.py`, `research_coverage_service.py`,
+`event_proposer.py`, `event_materiality.py`,
+`event_semantic_verification_service.py`, plus `scripts/ops_report/`.
+
+**Scheduler - all green, all S4U where it matters.** The bridge's silent failure
+is fixed: it was a `CalendarTrigger` carrying a repetition, which stops launching
+after any re-registration while still reporting a plausible NextRunTime. Now a
+`TimeTrigger` + PT2H like the pipeline, `ExecutionTimeLimit=PT2H` (PT1H would have
+killed a real 70-minute run), `StopExisting`. Confirmed by real launches at 01:00,
+03:00, 05:00, 07:00. `SPARS_WeeklyOpsReport` added: Saturdays 09:30, weekly
+CalendarTrigger with NO repetition, S4U, verified by an on-demand run (0x0, 97s).
+**Its first scheduled run is 2026-12-12 09:30 and has not yet been observed.**
+
+**Facts: 2,785 -> 3,004 today.** 137 financial promoted (the unmarked Ratnaveer
+`total_assets` deliberately held), 82 event facts promoted with 18 category
+corrections and 16 occurrence dates, 36 procedural candidates rejected, 3 Indo SMC
+candidates rejected for a wrong denomination. `event.ma_demerger` split: 103 facts
+to `merger_acquisitions` (45) and `demerger_divestment` (58); the taxonomy,
+extractor prompt and verifier prompt now carry both.
+
+**Open, with nothing hidden:**
+- **Reliance review is live and awaiting the owner.** 257 mechanically-clean
+  candidates in 16 groups at https://claude.ai/artifact/LjEK4DXCgK9EDwr9dB1hZE
+  (Version 5). Decisions save to that page's own store under `decisions/<groupId>`
+  with an `items[]` array carrying each item's effective category; read them with
+  the Artifact `read_db` action, then promote exactly as the Choice/HDFC batch was
+  (`D:\SPARS-Dev\recovery\scheduler_safeguards_20261207\promote_reviewed_events.py`
+  is the pattern, including the collision exception it documents).
+- **EX-118**: 87 of 334 supersession pairs cross `fact_type`, 83 event->event and
+  almost all landing on `event.guidance`, leaving **85 fact_types with no current
+  fact**. Producer not traced. Find it BEFORE any data repair.
+- **369 Reliance and 156 Choice/HDFC candidates** held by the promotion gate for
+  attribution, completion status, materiality or grounding - waiting on extraction
+  quality, not on approval.
+- **7 retired rows stay under `event.ma_demerger`** on purpose: they are in
+  EX-118's class, so re-labelling would move the violation rather than fix it.
+- `check_pipeline_health.patch` is **superseded** - its content landed as `398b562`.
+- `disclosure_interpretation.py` (Codex's untracked file) still keys a note off
+  `ma_demerger` and needs the same two-line split when that branch lands. I briefly
+  committed and deployed that file by mistake today and reverted both.
+- Machine has **8 GB RAM**, ~15% free under load; it killed two watchers today.
+  Plausible contributor to the 7 historical bridge stalls, not demonstrated.
+
+**Owner decisions standing:** vendor budget ~Rs 4,600/month still unapproved
+(Trendlyne Max replaces BharatStock Developer, Drishti still required - it cannot
+deliver filings); the "a vendor figure may corroborate but never be a Fact's basis"
+rule still unconfirmed; research scheduler stays unregistered.
+
+
 **Do not append dated copies of this section. Replace its contents
 each time it changes**, per the SPARS Session Continuity Requirement
 (task.txt, 2026-11-03): if a session ends from context/usage limits,
