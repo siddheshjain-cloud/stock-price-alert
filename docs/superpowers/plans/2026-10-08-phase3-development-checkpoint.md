@@ -494,6 +494,58 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
+## FOR CODEX — two new assignments (2026-12-14, owner approved "send both")
+
+**Assignment 1 — measure how many of the other 97 share EX-122's failure mode.** EX-118 measured
+98 event `fact_type` reclassifications landing in `event.guidance` (83 from the 4 December run, 15
+from the 8 December run); EX-122 (GP Eco's allottee-name correction) was one of them and is now
+fixed in production — see the entry below for the full fix. The other 97 were never checked for the
+same defect: a nearby correction/erratum cue (typo, clerical error, erratum, corrigendum...) next to
+a bare modal "shall/will/would/should/must/is to...read as" directive, which the pre-fix classifier
+read as forward-looking guidance when it is actually a backward-looking document correction. The
+fixed `classify_event_status` (and its private `_is_document_rectification` helper) is in
+`app/services/event_materiality.py`, committed to this baseline (`babcb84`) and deployed to release
+(`71100a6`) — both checkouts now agree.
+  - **Deliverable:** for each of the other 97 reclassified Facts, pull its asserting SOURCE evidence
+    text and run it through the now-fixed `classify_event_status`. Report which ones now classify
+    as something other than what their current `event.guidance.*` label implies they were treated
+    as — i.e., which other Facts are plausibly mis-corrected the same way EX-122 was. For each flip,
+    cite the Fact id, the quote, and the old vs. new verdict, the same evidentiary standard EX-122's
+    own entry used.
+  - **Explicitly out of scope:** do not reclassify or supersede anything. This is a measurement and
+    reporting task only, exactly like EX-118's own original measurement — read-only against the live
+    database, report findings in the backlog as a new dated sub-entry or a new exception if the count
+    is material, and stop there. Any actual correction needs its own owner authorization and its own
+    entry, the way EX-122 got one.
+
+**Assignment 2 — investigate the new release/baseline drift (35 differing, 27 missing).**
+`scripts/check_release_drift.py --list` (committed in EX-114's own closure, 2026-12-13) found this
+gap has reaccumulated between `D:\SPARS-Dev\authoritative-development-baseline` (this repo) and the
+release checkout (`C:\SPARS-release\backendtest`, branch `release/market-data-service`) in roughly
+24-36 hours since the EX-114 reconciliation closed it out. Only the one file EX-122 needed
+(`app/services/event_materiality.py`) has been deployed since; the rest of the 35 differing + 27
+missing files are untouched and uninvestigated.
+  - **Deliverable:** run `scripts/check_release_drift.py --list` yourself to get the current file
+    lists (they will have moved since 2026-12-14's measurement), then characterize the gap the way
+    EX-114's own investigation did — what's actually different in each differing file (a real
+    uncommitted fix? a formatting-only diff? test-only churn?), what each missing file is and
+    whether anything currently running depends on it, and whether any of it is load-bearing for a
+    scheduled task or the live app. Propose reconciliation batches (grouped by dependency, the way
+    EX-114's batches 3+4+5+6 had to land together) if reconciliation looks warranted, or document
+    specifically why the gap is acceptable to leave as-is if it isn't — the same choice
+    `check_release_drift.py`'s own exit message poses.
+  - **Explicitly out of scope:** do not deploy anything to the release checkout. Every write to that
+    checkout this session has been blocked by Claude Code's own auto-mode classifier as "Production
+    Deploy" and required the owner to run it personally; this assignment is report-and-propose only.
+    `research_brain_service.py` is among the 35 differing files already known not to matter for
+    EX-122 (its only diff is an unrelated `get_company_facts` `as_of` parameter) — don't re-derive
+    that, but do check the rest properly rather than assuming they're similarly benign.
+
+Both assignments are read-only measurement/investigation, chosen specifically so Codex can work on
+them without needing any production-write authorization. Report findings as new dated sub-entries in
+`docs/SPARS_EXCEPTION_BACKLOG.md` (new exception numbers if either turns up something material), and
+update this section when done so the next session doesn't re-derive what's already known.
+
 ## EX-120 and EX-122 both CLOSED for real in production; new drift finding; EX-119 still not started
 
 **EX-120 CLOSED.** Of the 244 `ma_demerger` candidates the 2026-12-08 taxonomy split left refused,
@@ -539,13 +591,10 @@ parameter (a look-ahead-bias guard) — `reclassify_fact` and `assign_story`, wh
 depended on, are byte-identical between the two checkouts, so EX-122's correctness does not depend
 on this wider gap.
 
-**Still unmeasured, not yet sent to Codex — owner has not yet confirmed.** Whether any of the other
-97 guidance-reclassified facts (from EX-118's 98-link measurement, of which EX-122/GP Eco was one)
-share EX-122's failure mode. Claude proposed sending this as a read-only measurement task to Codex
-(run each through the now-fixed `classify_event_status`, report which flip away from `planned`, flag
-any that do) but the owner's answer to that specific question was not yet given when the session
-moved on to verifying EX-122 instead — **do not assume this was sent.** Check with the owner before
-assuming Codex should pick this up.
+**Sent to Codex 2026-12-14 — see the "FOR CODEX" section at the very top of this Session Recovery
+State.** The other-97 measurement and the new drift investigation were both approved by the owner
+("send both") and written up there as two explicit, read-only assignments. Check that section for
+status before re-deriving either.
 
 **What actually remains open, blocked on the owner's decision rather than more engineering:** EX-119
 (build the SEBI materiality rule — owner said build it, work has not started), the drift
