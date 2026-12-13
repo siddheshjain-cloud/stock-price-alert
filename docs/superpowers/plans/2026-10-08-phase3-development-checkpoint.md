@@ -494,7 +494,21 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
-### CURRENT STATE - 2026-12-11 (financial step-1 promotion and handover)
+### CURRENT STATE - 2026-12-13 (AXISCADES event review completed in isolation)
+
+**Authoritative development baseline.** `D:\SPARS-Dev\authoritative-development-baseline`, branch `integration/authoritative-development-baseline`, HEAD `c258f89` (`Complete AXISCADES event review rehearsal and report`). Existing unrelated modified and untracked development WIP remains preserved and unstaged. The canonical checkpoint clone also had pre-existing edits and untracked `docs/legal/`; they remain preserved.
+
+**Review recovery and authorized rehearsal.** The saved review at `docs/direct_event_extractor/AXISCADES_EVENT_CANDIDATE_REVIEW_2026-12-12.md` has SHA-256 `7b4a1636af9970b9991655182cdb6f53b952e574def8fbf94b40ee2a1af87cc7`; its 186 IDs reconcile to the rehearsal cohort. The owner authorized plan hash `ce008d7686b4cce29033eac36848a5e87560c0def79bac0cb0bf00da503fbc5d`. No adjudication was repeated. On the isolated D: rehearsal database, 59 NEW events were promoted, 56 MATCH/MERGE dispositions were linked without duplicate Facts, 34 EXCLUDED dispositions were recorded, and 35 HOLD candidates remain open. Two conflicts remain open; do not force review rows 35 or 76.
+
+The completed row-level manifest is `docs/direct_event_extractor/AXISCADES_EVENT_REVIEW_RECOVERY_MANIFEST_2026-12-12.json` (149 decisions, 115 verified evidence links). A serializer defect initially interrupted two occurrence-date promotions and their two dependent merges; the hash-bound resume completed only those four authorized actions. Every new Fact and merge was verified against candidate-owned quote, source extraction unit, document and locator. SQLite `quick_check` returned `ok`; `foreign_key_check` returned zero rows. A second resume was refused after completion with database counts and manifest hash unchanged.
+
+**Research delivery.** The read-only SPARS report, as of 2026-12-12, now contains 110 confirmed developments, 8 catalysts and 2 lifecycle stories. It covers 63 dated documents, 39 cited by at least one Fact (61.9%). The comprehensive synthesis is `docs/direct_event_extractor/AXISCADES_INVESTMENT_INTELLIGENCE_2026-12-12.md`; generated report artifacts are `AXISCADES_SPARS_COMPANY_REPORT_2026-12-12.md` and `.json` in the same directory. The previous provisional outputs remain preserved under `D:\SPARS-Dev\recovery\axiscades_event_intelligence_20261212\provisional_pre_review`. Valuation is not established because no reconciled financial provider or reliable current price is available.
+
+Fresh focused regression: **81 passed** across event research, company reports, disclosure interpretation, thesis updates and recovery/resume validation. Production remains untouched: no production database write, deployment, migration, schedule change or external service write occurred.
+
+**Resume here.** The authorized AXISCADES review recovery and report are complete. Keep rows 35 and 76 unresolved and preserve the 35 holds. Any further resolution requires source evidence and a separate scoped decision; do not re-adjudicate the other 186 rows or promote to production.
+
+### PREVIOUS STATE - 2026-12-11 (financial step-1 promotion and handover)
 
 **Authoritative development baseline.** `D:\SPARS-Dev\authoritative-development-baseline`, branch `integration/authoritative-development-baseline`, HEAD `1d1980970db17ae3d40a10a7461bc7bfddd936fa`. Read-only ancestry checks confirm published master `935da19` and fiscal-period fix `41069c1` are included. Existing event/research WIP in the development worktree remains uncommitted and preserved. Before the documentation commit, the checkpoint clone was at `c9348bab` with pre-existing edits and untracked `docs/legal/`; those unrelated changes remain unstaged and preserved.
 
