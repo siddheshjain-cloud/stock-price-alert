@@ -9436,3 +9436,13 @@ review) was dispatched to an isolated background fork per a
 cross-session handoff; its output, when complete, lands at
 `backendtest/docs/open_source_extraction_research/report5_partB_dedup_extraction_optimization.md`.
 Not yet reconciled into this checkpoint as of this entry.
+
+## 2026-12-13 AXISCADES exception-resolution handover
+
+- Completed evidence review of the 71 saved exceptions from the 186-event AXISCADES review: 35 HOLD, 2 MERGE/CONFLICT, 34 EXCLUDE. No adjudication was repeated for the other 115 observations.
+- Consolidated report: `D:\SPARS-Dev\authoritative-development-baseline\docs\direct_event_extractor\AXISCADES_EXCEPTION_RESOLUTION_2026-12-13.md`. It reconciles each row and candidate ID, preserves the stored source quotation and locator, records the original review reason, investment relevance, root cause, proposed decision, evidence and generic-versus-company-specific classification.
+- Conflict findings: row 35 maps to existing NSE notice Fact `1bdcdac6-e830-41d5-8a40-4f1116ff1980` after comparison with the BSE and combined payment records. Row 76 maps to existing MAC land Fact `0f02c55f-bdbc-4062-b837-fbfbd531642d`; the TSIIC 32,847 sq m parcel Fact `628ef9ba-561f-47a8-85ec-8432d5f0e851` is a separate project. Row 36 is a false positive: Regulation 17(2) had zero instances and zero fine despite the prescribed Rs 10,000 rate.
+- Later evidence resolves or corrects bounded items including the Swiss subsidiary acquisition, Cloud Wave and CAM status, Studec agreement date/status, management-confirmed Uttam radar order, AGM outcomes, XiDA restructuring reference, and standalone-versus-consolidated disposal gains. Unnamed transactions, expected orders, prospective JVs, and unreconciled USD 237m aggregate consideration remain unresolved; no unsupported Fact was written.
+- Read the isolated rehearsal database in SQLite read-only mode. No candidate decisions or Facts were changed, and no production system was touched. Existing promoted observations and unrelated WIP remain preserved.
+- Added a generic fine-schedule prompt safeguard and regression test. Verification: `C:\venvs\spa-m1\Scripts\python.exe -m pytest -q tests/pipeline/test_event_proposer.py` -> 50 passed. Development commit: `d413466` (`docs: resolve AXISCADES event exceptions`).
+- This checkpoint update is an appended handover entry; pre-existing local checkpoint edits and untracked `docs/legal/` remain outside the AXISCADES commit.
