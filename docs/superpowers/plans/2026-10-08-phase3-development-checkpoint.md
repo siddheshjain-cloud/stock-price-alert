@@ -494,7 +494,65 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
-## EX-118 — CLOSED for its own question; EX-122 opened from a correction Claude got wrong
+## EX-120 and EX-122 both CLOSED for real in production; new drift finding; EX-119 still not started
+
+**EX-120 CLOSED.** Of the 244 `ma_demerger` candidates the 2026-12-08 taxonomy split left refused,
+220 already had a decision and 7 are EX-118's own cross-type exception (left untouched by design) —
+the true remainder was 24. Owner reviewed each against its own stored quote and said go. Rehearsed
+first on an isolated clone (24/24, 0 failed), dry-run re-checked against the real live database to
+confirm the plan was still current, then applied for real via the sanctioned
+`ResearchCoverageService.promote_candidate_finding`. **24/24 promoted, 0 failed**, verified
+independently via direct SQL against `C:\GitHub\backendtest\instance\trading_app.db` — not just the
+script's own report. Script committed as `scripts/promote_ex120_undecided_ma_demerger_20261214.py`.
+Full detail: `docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-120 entry, 2026-12-14 dated sub-entry.
+
+**EX-122 CLOSED — and closing it surfaced a live instance of EX-114's own failure mode.** Codex's
+classifier fix (a nearby correction/erratum cue now overrides a bare "shall/will/would...read as"
+match, either order) was committed to this baseline (`babcb84`), verified by Claude independently —
+104/104 existing tests plus six new adversarial cases, including a correction cue placed >240 chars
+from "read as" correctly NOT forcing `completed`, and the cue appearing after the directive instead
+of before still correctly triggering it. **The production-correction script's own first dry run
+against the real live database correctly refused** ("fixed classifier reads stored quote as
+'planned', not 'completed'") because the release checkout the live app actually imports from
+(`C:\SPARS-release\backendtest`) still had the pre-fix code — the fix existed only in this baseline's
+working tree. This is exactly EX-114's "code committed here is not the code actually running" gap,
+caught by a safety check doing its job rather than by a manual audit this time. Closed by deploying
+just the one file to release (owner ran the copy + commit after Claude Code's classifier blocked the
+direct write as "Production Deploy", same pattern as every other release-checkout write this
+session; release commit `71100a6`). Re-run dry run then correctly read `completed`; applied for
+real: old Fact `897c7dce` (`event.guidance.preferential_issue_allottee_name_correction`) superseded
+by new current Fact `f226fa64` (`event.capital_action.preferential_issue_allottee_name_correction`),
+same company/value/date/evidence, story `gpeco_may2025_preferential_issue` assigned. Verified
+independently via direct SQL: new fact is current (0 rows supersede it), old fact remains readable
+as history. Backup taken first: `trading_app_20261213_210015.db`. Full detail: `docs/
+SPARS_EXCEPTION_BACKLOG.md`'s EX-122 entry, 2026-12-14 dated sub-entry.
+
+**New finding, NOT yet acted on — material drift has reaccumulated since the 2026-12-13 EX-114
+reconciliation, in about 24-36 hours.** Running `scripts/check_release_drift.py --list` while
+deploying the EX-122 fix found **35 files differing, 27 missing** between this baseline and release
+— both counts well past the script's own alert threshold (10/5). This is a fresh audit finding, not
+something touched tonight beyond the single `event_materiality.py` file EX-122 needed — the same
+"decide: reconcile now, or record why the gap is acceptable" choice EX-114 originally posed. Needs
+its own decision before the next session assumes release is current. `research_brain_service.py` is
+among the 35 differing files, but its only difference is an unrelated `get_company_facts` `as_of`
+parameter (a look-ahead-bias guard) — `reclassify_fact` and `assign_story`, which EX-122's fix
+depended on, are byte-identical between the two checkouts, so EX-122's correctness does not depend
+on this wider gap.
+
+**Still unmeasured, not yet sent to Codex — owner has not yet confirmed.** Whether any of the other
+97 guidance-reclassified facts (from EX-118's 98-link measurement, of which EX-122/GP Eco was one)
+share EX-122's failure mode. Claude proposed sending this as a read-only measurement task to Codex
+(run each through the now-fixed `classify_event_status`, report which flip away from `planned`, flag
+any that do) but the owner's answer to that specific question was not yet given when the session
+moved on to verifying EX-122 instead — **do not assume this was sent.** Check with the owner before
+assuming Codex should pick this up.
+
+**What actually remains open, blocked on the owner's decision rather than more engineering:** EX-119
+(build the SEBI materiality rule — owner said build it, work has not started), the drift
+re-measurement above, whether to send the "other 97" measurement to Codex, and
+`run_event_research_cycle.bat` still not wired to an actual Scheduled Task.
+
+### PREVIOUS STATE - 2026-12-14 (EX-118 closed for its own question; EX-122 opened from a correction Claude got wrong; EX-116 miscall self-corrected)
 
 Both producers of the 98 event cross-`fact_type` links are traced and confirmed at the individual
 Fact-ID level, not just by count: 83 from the 4 December `remediate_event_facts_sanctioned.py` run,
