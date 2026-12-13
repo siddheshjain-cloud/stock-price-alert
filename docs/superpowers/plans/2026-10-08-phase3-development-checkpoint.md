@@ -494,17 +494,41 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
-## ASSIGNED TO CODEX (2026-12-13, by Claude — updated after Codex's first pass)
+## EX-118 — CLOSED for its own question; EX-122 opened from a correction Claude got wrong
 
-**EX-118, round 2 — trace the second producer.** Codex's first pass (2026-12-13) correctly traced the 83 `event.guidance.<slug>` cross-`fact_type` links to the 4 December production run of `remediate_event_facts_sanctioned.py` — verified independently by Claude at the individual Fact-ID level, 83/83 exact matches, no discrepancies. **But the live database currently has 98 such links, not 83.** The other 15 were all created at the identical timestamp `2026-12-08 18:17:22`, a separate event, with `capital_action <-> corporate_action` category names pointing at `D:/SPARS-Dev/recovery/scheduler_safeguards_20261207/recategorise_corporate_actions.py` (matching that day's own checkpoint note: "Re-categorisation: 15 of 17 applied... the 2 refusals are the whole of EX-121") — not yet confirmed the way the first producer was. **Do the same trace on this second script.** Full detail in `docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-118 entry, both the 2026-12-13 Codex sub-entry and the Claude verification sub-entry directly below it. Once both producers are confirmed, the original entry's open question — whether 83+15=98 links map cleanly onto the original 85 *empty series* count, which predates both runs — is the next thing to resolve, still before any repair.
+Both producers of the 98 event cross-`fact_type` links are traced and confirmed at the individual
+Fact-ID level, not just by count: 83 from the 4 December `remediate_event_facts_sanctioned.py` run,
+15 from the 8 December `recategorise_corporate_actions.py` run (its 2 unapplied-that-day IDs
+independently confirmed to have a different, unrelated successor a full day later). The original
+85-empty-series figure is fully reconciled (83 event + 2 financial, measured before the second
+batch existed). Codex then audited every event-facing consumer (`get_company_facts`,
+`EventResearchService.digest`, the admin report route, the event candidate dedupe, the Sheets/Drive
+export surfaces, and the forward-looking/catalyst bucket assignment) and found none of them lose or
+hide anything — **this narrower question (does reclassification make event data invisible) is
+genuinely CLOSED.**
 
-~~**Secondary** item (code-drift safeguard) is **done** — Claude built it directly on 2026-12-14 rather than leaving it queued, since Codex was mid-task on EX-118. `scripts/check_release_drift.py`, 6 tests, already caught real drift on its first run (the shadow-thesis commit). **Do not duplicate this.** Full detail in `docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-114 entry, 2026-12-14 sub-entry.~~
+**Claude's own spot-check of one example was wrong, and is retracted.** Claude read only the cited
+quote snippet for `event.guidance.preferential_issue_allottee_name_correction` and judged the
+"guidance" label defensible because of its trailing "...shall be read as..." clause. **The owner
+read the complete original paragraph and determined the classification is actually incorrect** — a
+clerical name correction is not guidance under any reasonable reading. This is a real semantic-
+classification defect, filed as its own entry, **EX-122**, with Codex directly assigned by the
+owner to fix the *generic* classifier weakness (not just this one Fact), explicitly preserving the
+original disclosure date and full supersession lineage — any correction goes through a new,
+evidence-citing Fact, never an in-place rewrite. **Do not treat EX-118's closure as evidence that
+any individual reclassification among the 83+15 picked the semantically correct category** — it
+only establishes that wherever one lands, it stays visible, dated and cited. How many of the other
+97 share this same failure mode is unmeasured.
 
-**EX-118, round 3 — confirm (or refute) there is an event-side defect at all, before designing any repair.** Both producers (83 + 15 = 98 links) are now traced and independently verified at the row level — that part is done, don't redo it. Claude then read the actual consumer code the original filing said was harmed (`get_company_facts`, `EventResearchService.digest`, the event branch of `candidate_promotion_service.evaluate_candidate`) and found all three already robust to the category reclassification — a reclassified event's information is not lost anywhere Claude could find. The one function with the real blind spot (`_current_fact_for_identity`, exact `fact_type` match) is only used for **financial** facts, which is EX-116's separate, already-authorized-pending territory, not this one. **Do one more pass** for any surface not yet checked (exports, the Sheets/Drive bridge, an admin API route) before concluding. If genuinely no defect: close EX-118's event half as "measured, not broken" — no data repair needed. If a real defect turns up: it's a read-path code fix only (no `ExtractedFact` row touched), tested via TDD, no promotion-script dry-run machinery needed since nothing gets written. Full detail in the EX-118 entry's 2026-12-14 Claude sub-entry.
+The 2 financial empty keys from EX-118's own scope stay with EX-116, whose own already-designed fix
+is still a separate item waiting on the owner's authorization — see below. Full detail in
+`docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-118 and new EX-122 entries.
 
-All three items (EX-118's trace, the drift safeguard, and this confirming pass) are deliberately clear of everything Claude closed on 2026-12-13 (EX-114 deployment, the AXISCADES reconciliation, the graphify config fix, the shadow disclosure-to-thesis pipeline) — see the dated entries below for what not to re-do.
-
-**The "unverified backup/WAL claim" from the original recovery audit is resolved, true: Claude just hadn't searched the right function.** `check_pipeline_health.py`'s `check_recent_backup` (line 351) really does skip SQLite's `-wal`/`-shm` sidecar files when picking the newest backup — a plain filename sort puts `-wal` above the real `.db` file, so the old code could report a near-empty sidecar's timestamp as the backup's age. The fix is a one-line `.endswith(".db")` filter, wired into the real health check (line 896), covered by a dedicated test (`test_backup_age_ignores_the_wal_and_shm_sidecars`) that Claude re-ran and confirmed passing on 2026-12-14. No longer an open item.
+**Nothing new is currently queued for Codex.** The drift safeguard (`scripts/check_release_drift.py`,
+done 2026-12-14) and the backup/WAL claim (resolved true, same day) are both closed too — see the
+dated entries below for what's already done, so it isn't re-investigated. Everything that remains
+open (EX-116's pending write, EX-119, EX-120, wiring `run_event_research_cycle.bat` to an actual
+Scheduled Task) is blocked on the owner's decision, not on more engineering from either model.
 
 ### PREVIOUS STATE - 2026-12-13 (EX-114 deployment reconciliation: release/market-data-service brought current)
 
