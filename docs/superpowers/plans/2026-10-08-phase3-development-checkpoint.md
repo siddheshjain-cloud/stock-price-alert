@@ -526,9 +526,23 @@ is still a separate item waiting on the owner's authorization — see below. Ful
 
 **Nothing new is currently queued for Codex.** The drift safeguard (`scripts/check_release_drift.py`,
 done 2026-12-14) and the backup/WAL claim (resolved true, same day) are both closed too — see the
-dated entries below for what's already done, so it isn't re-investigated. Everything that remains
-open (EX-116's pending write, EX-119, EX-120, wiring `run_event_research_cycle.bat` to an actual
-Scheduled Task) is blocked on the owner's decision, not on more engineering from either model.
+dated entries below for what's already done, so it isn't re-investigated.
+
+**Correction, 2026-12-14: EX-116 is NOT pending — Claude said it was, wrongly, in this section's
+earlier revision.** EX-116's own backlog entry's top triage line already says CLOSED/CORRECTED IN
+PRODUCTION (applied 2026-12-04, 16:11). Independently re-verified against the real production
+database just now: UNO Minda Q1 FY2027 CONSOLIDATED `fin.raw.pat` = 295.83 is the genuine current
+Fact (confirmed nothing supersedes it), and `fin.raw.non_controlling_interest_pat` = 19.68 exists
+for the same period — both exactly as the closed entry described. Claude had conflated this with
+an earlier, explicitly WITHDRAWN remedy proposal inside the same EX-116 entry (a different, wrong
+fix the entry itself says must not be run) and mistakenly carried "pending" forward across several
+turns. **No write needed, no owner action needed on EX-116 at all.**
+
+What actually remains open, blocked on the owner's decision rather than more engineering: EX-119
+(build the SEBI materiality rule -- the owner has now said build it) and EX-120 (fix the 244
+retired-category candidates -- the owner has now authorized the paid re-inference spend), both
+starting now, plus wiring `run_event_research_cycle.bat` to an actual Scheduled Task, still
+untouched.
 
 ### PREVIOUS STATE - 2026-12-13 (EX-114 deployment reconciliation: release/market-data-service brought current)
 
