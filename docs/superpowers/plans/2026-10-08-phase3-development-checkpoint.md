@@ -494,57 +494,35 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
-## FOR CODEX — two new assignments (2026-12-14, owner approved "send both")
+## FOR CODEX — channel correction, and the current open assignment (2026-12-14)
 
-**Assignment 1 — measure how many of the other 97 share EX-122's failure mode.** EX-118 measured
-98 event `fact_type` reclassifications landing in `event.guidance` (83 from the 4 December run, 15
-from the 8 December run); EX-122 (GP Eco's allottee-name correction) was one of them and is now
-fixed in production — see the entry below for the full fix. The other 97 were never checked for the
-same defect: a nearby correction/erratum cue (typo, clerical error, erratum, corrigendum...) next to
-a bare modal "shall/will/would/should/must/is to...read as" directive, which the pre-fix classifier
-read as forward-looking guidance when it is actually a backward-looking document correction. The
-fixed `classify_event_status` (and its private `_is_document_rectification` helper) is in
-`app/services/event_materiality.py`, committed to this baseline (`babcb84`) and deployed to release
-(`71100a6`) — both checkouts now agree.
-  - **Deliverable:** for each of the other 97 reclassified Facts, pull its asserting SOURCE evidence
-    text and run it through the now-fixed `classify_event_status`. Report which ones now classify
-    as something other than what their current `event.guidance.*` label implies they were treated
-    as — i.e., which other Facts are plausibly mis-corrected the same way EX-122 was. For each flip,
-    cite the Fact id, the quote, and the old vs. new verdict, the same evidentiary standard EX-122's
-    own entry used.
-  - **Explicitly out of scope:** do not reclassify or supersede anything. This is a measurement and
-    reporting task only, exactly like EX-118's own original measurement — read-only against the live
-    database, report findings in the backlog as a new dated sub-entry or a new exception if the count
-    is material, and stop there. Any actual correction needs its own owner authorization and its own
-    entry, the way EX-122 got one.
+**The real Claude<->Codex handoff channel is `C:\Users\Home\Desktop\task.txt`, NOT this
+checkpoint.** The two assignments below this heading in an earlier revision (measure the other 97
+EX-118 facts; investigate the new release drift) were both written here, but Codex never worked
+from this file for them — it picked them up and delivered results via the Desktop task file
+instead, which is also how the owner originally handed Claude this whole recovery assignment at
+session start. Claude didn't discover this until specifically asked to "check the task file on
+Desktop." **Future sessions: check that file for Codex's status before assuming anything written
+only in this checkpoint has reached Codex, and write new assignments there, not here.**
 
-**Assignment 2 — investigate the new release/baseline drift (35 differing, 27 missing).**
-`scripts/check_release_drift.py --list` (committed in EX-114's own closure, 2026-12-13) found this
-gap has reaccumulated between `D:\SPARS-Dev\authoritative-development-baseline` (this repo) and the
-release checkout (`C:\SPARS-release\backendtest`, branch `release/market-data-service`) in roughly
-24-36 hours since the EX-114 reconciliation closed it out. Only the one file EX-122 needed
-(`app/services/event_materiality.py`) has been deployed since; the rest of the 35 differing + 27
-missing files are untouched and uninvestigated.
-  - **Deliverable:** run `scripts/check_release_drift.py --list` yourself to get the current file
-    lists (they will have moved since 2026-12-14's measurement), then characterize the gap the way
-    EX-114's own investigation did — what's actually different in each differing file (a real
-    uncommitted fix? a formatting-only diff? test-only churn?), what each missing file is and
-    whether anything currently running depends on it, and whether any of it is load-bearing for a
-    scheduled task or the live app. Propose reconciliation batches (grouped by dependency, the way
-    EX-114's batches 3+4+5+6 had to land together) if reconciliation looks warranted, or document
-    specifically why the gap is acceptable to leave as-is if it isn't — the same choice
-    `check_release_drift.py`'s own exit message poses.
-  - **Explicitly out of scope:** do not deploy anything to the release checkout. Every write to that
-    checkout this session has been blocked by Claude Code's own auto-mode classifier as "Production
-    Deploy" and required the owner to run it personally; this assignment is report-and-propose only.
-    `research_brain_service.py` is among the 35 differing files already known not to matter for
-    EX-122 (its only diff is an unrelated `get_company_facts` `as_of` parameter) — don't re-derive
-    that, but do check the rest properly rather than assuming they're similarly benign.
+**Both of those assignments are DONE and independently verified — not just trusted.** Claude
+re-derived the 97-row cohort from the live database itself, pulled the pre-fix classifier from git
+history (`b2be7d4`), and re-ran both classifiers against the real evidence text: identical result to
+Codex's own report in every count (82/15 split, 66/23/8 status counts, 0 flips). The drift figures
+(34 differing, 27 missing, down from 35 after EX-122's own file landed on release) were re-measured
+directly with `check_release_drift.py --list` and matched exactly. Full detail in
+`docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-118 and EX-114 entries, 2026-12-14 dated sub-entries.
 
-Both assignments are read-only measurement/investigation, chosen specifically so Codex can work on
-them without needing any production-write authorization. Report findings as new dated sub-entries in
-`docs/SPARS_EXCEPTION_BACKLOG.md` (new exception numbers if either turns up something material), and
-update this section when done so the next session doesn't re-derive what's already known.
+**New assignment sent via the Desktop task file, 2026-12-14: EX-123.** While verifying the "other
+97" measurement, Codex itself flagged (without adjudicating) Refex Fact `33de6b11...` — "capital
+expenditure is proposed to be reduced... working capital... is proposed to be increased" —
+classified `completed` when it should be `planned`. Claude traced the exact cause (`_COMPLETED_ACTION`'s
+bare `increased` collides with a future-passive "is proposed to be `<verb>`" construction;
+`_FORWARD_LOOKING` correctly excludes "proposed" for an unrelated reason — the dividend-adjective
+case — so that can't be reused as the fix). Filed as **EX-123** in the backlog with the full
+analysis and the shape the fix should take (construction-level, like EX-122's own fix, not a
+word-list patch); the complete assignment text is in the task file itself. Report-only, same
+boundary as every prior assignment: no Fact may be touched without separate authorization.
 
 ## EX-120 and EX-122 both CLOSED for real in production; new drift finding; EX-119 still not started
 
