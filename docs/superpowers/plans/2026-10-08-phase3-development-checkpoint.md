@@ -494,37 +494,41 @@ previously divergent copies are reconciled here (EX-001 resolved).
 
 ## Session Recovery State (read first — auto-maintained, overwrite in place)
 
-## FOR CODEX — channel correction, and the current open assignment (2026-12-14)
+## EX-121 guard fixed; EX-123 fixed and corpus-measured; channel is Desktop task.txt, not here
 
-**The real Claude<->Codex handoff channel is `C:\Users\Home\Desktop\task.txt`, NOT this
-checkpoint.** The two assignments below this heading in an earlier revision (measure the other 97
-EX-118 facts; investigate the new release drift) were both written here, but Codex never worked
-from this file for them — it picked them up and delivered results via the Desktop task file
-instead, which is also how the owner originally handed Claude this whole recovery assignment at
-session start. Claude didn't discover this until specifically asked to "check the task file on
-Desktop." **Future sessions: check that file for Codex's status before assuming anything written
-only in this checkpoint has reached Codex, and write new assignments there, not here.**
+**Channel, for future sessions: the real Claude<->Codex handoff is `C:\Users\Home\Desktop\task.txt`,
+not this checkpoint.** Discovered 2026-12-14 only after being specifically told to check it —
+Codex had already delivered two full assignments there while this checkpoint still showed them as
+outstanding. Check that file for Codex's status before assuming anything written only here has
+reached Codex, and write new assignments there, not here.
 
-**Both of those assignments are DONE and independently verified — not just trusted.** Claude
-re-derived the 97-row cohort from the live database itself, pulled the pre-fix classifier from git
-history (`b2be7d4`), and re-ran both classifiers against the real evidence text: identical result to
-Codex's own report in every count (82/15 split, 66/23/8 status counts, 0 flips). The drift figures
-(34 differing, 27 missing, down from 35 after EX-122's own file landed on release) were re-measured
-directly with `check_release_drift.py --list` and matched exactly. Full detail in
-`docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-118 and EX-114 entries, 2026-12-14 dated sub-entries.
+**EX-123 FIXED, corpus-measured, nothing left pending.** Codex's generic fix (a `_COMPLETED_ACTION`
+match within a short, clause-boundary-free span of a preceding "proposed to be `<verb>`" no longer
+counts as completed) landed in the shared working tree; Claude verified it independently — 111/111
+tests plus four of its own adversarial cases — then measured the FULL corpus (not just EX-118's
+97-row cohort): all 1,348 current event facts, **8 flips**, 7 harmless `unknown->planned`
+improvements and exactly 1 real defect, the one this entry was filed for. Along the way, corrected
+the fact id everyone had been using: `33de6b11` is itself superseded; the real current fact is
+`f8bc2914`, same quote, same bug. Traced every live call site of `classify_event_status` before
+concluding no production write is needed at all — its output is never persisted, and the one
+function that reads it to drive a category change (`corrected_category`) only ever routes INTO
+`guidance`, never out, so an already-`guidance` fact is unaffected either way. Committed `d6c170b`.
 
-**New assignment sent via the Desktop task file, 2026-12-14: EX-123.** While verifying the "other
-97" measurement, Codex itself flagged (without adjudicating) Refex Fact `33de6b11...` — "capital
-expenditure is proposed to be reduced... working capital... is proposed to be increased" —
-classified `completed` when it should be `planned`. Claude traced the exact cause (`_COMPLETED_ACTION`'s
-bare `increased` collides with a future-passive "is proposed to be `<verb>`" construction;
-`_FORWARD_LOOKING` correctly excludes "proposed" for an unrelated reason — the dividend-adjective
-case — so that can't be reused as the fix). Filed as **EX-123** in the backlog with the full
-analysis and the shape the fix should take (construction-level, like EX-122's own fix, not a
-word-list patch); the complete assignment text is in the task file itself. Report-only, same
-boundary as every prior assignment: no Fact may be touched without separate authorization.
+**EX-121's own guard fixed — the data harm (78 wrongly-retired Facts) was already resolved
+2026-12-09, well before this session; only the producing guard was left open, and Claude mis-stated
+this as still-open data harm before re-reading the entry's full dated history (same mistake as the
+EX-116 miscall earlier this session — read every dated status line, not just the first).**
+Owner approved "for review," Claude investigated and found nothing left to review at the data
+level, explained that, and the owner approved building the guard fix directly. `same_doc` removed
+as a confirmation path entirely — every finding this detector produces is now always `SUSPECTED`;
+added `event_proposer.differs_by_particular` as a hard veto (differing date/amount proves two
+Facts differ, the owner's own validated 2026-12-09 rule) to cut reviewer noise without ever risking
+an auto-confirm. 5 new tests using the real cited figures, including one honest documented
+limitation (coarse tolerance on small claims) rather than a silently incomplete fix. Committed
+`4f7be9b`. Full detail in both cases: `docs/SPARS_EXCEPTION_BACKLOG.md`'s EX-121 and EX-123
+entries, 2026-12-14 dated sub-entries.
 
-## EX-120 and EX-122 both CLOSED for real in production; new drift finding; EX-119 still not started
+### PREVIOUS STATE - 2026-12-14 (EX-120/EX-122 closed; EX-123 filed; drift finding; EX-119 not started)
 
 **EX-120 CLOSED.** Of the 244 `ma_demerger` candidates the 2026-12-08 taxonomy split left refused,
 220 already had a decision and 7 are EX-118's own cross-type exception (left untouched by design) —
